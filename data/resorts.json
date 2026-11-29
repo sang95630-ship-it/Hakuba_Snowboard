@@ -502,7 +502,14 @@
           "name": "北陸新幹線 3/4 東京 → 長野（NAVITIME）",
           "url": "https://japantravel.navitime.com/zh-tw/booking/jr/search?departure=00006668&arrival=00006275&date=20270304&time=15:00"
         }
-      ]
+      ],
+      "diagram": {
+        "src": "assets/route/narita-hakuba-fastest.webp",
+        "width": 2322,
+        "height": 908,
+        "alt": "成田落地最快到白馬的路線：成田機場 → Skyliner 41 分 ¥2,580 → 京成上野 → 步行過馬路 → JR 上野 → 北陸新幹線 78 分 ¥8,040 → 長野 → 巴士／租車約 70 分 ¥3,500 → 白馬；全程約 4 小時 30 分",
+        "caption": "直觀參考：成田 → Skyliner → 上野（步行轉 JR）→ 北陸新幹線 → 長野 → 巴士 → 白馬，全程約 4 小時 30 分。圖中新幹線 ¥8,040 應為舊價，網站預算按 3/4 指定席 ¥10,280；巴士終點為白馬八方，到栂池仍需轉的士。"
+      }
     },
     "selectedResort": "tsugaike",
     "trip": {
