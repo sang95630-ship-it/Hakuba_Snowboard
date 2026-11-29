@@ -791,8 +791,8 @@ function arrivalHTML(meta){
   return `
 <section class="section" id="arrival">
   <div class="container">
-    <div class="section-head"><h2>${esc(a.title)} <span class="tag-est">計劃</span></h2><p>${esc(a.date)} · 先在東京吃燒肉，再入栂池。三個方案按吃飯時間由短至長排列，時間會隨航班及用餐浮動。</p></div>
-    <article class="card arrival-common"><h3>共同部分</h3>${steps(a.common)}</article>
+    <div class="section-head"><h2>${esc(a.title)} <span class="tag-est">計劃</span></h2><p>${esc(a.date)} · 先在上野吃燒肉，再入栂池。方案 A–C 按吃飯時間由短至長排列；方案 D 不經東京直達。時間會隨航班及入境浮動。</p></div>
+    <article class="card arrival-common"><h3>共同部分（方案 A–C）</h3>${steps(a.common)}</article>
     <div class="plan-grid">${a.plans.map(p => `<article class="card plan-card${p.recommended ? ' is-rec' : ''}" data-plan="${esc(p.id)}">
       <div class="bk-head"><h3>${esc(p.name)}</h3>${p.recommended ? '<span class="pill">建議</span>' : ''}</div>
       <p class="plan-meal">🥩 燒肉 ${esc(p.yakiniku)}</p>
@@ -879,7 +879,7 @@ function flightsHTML(meta){
 function routeHTML(meta){
   const rp = meta.routePlan;
   if (!rp) return '';
-  const icon = m => ({ flight: '✈️', train: '🚄', bus: '🚌', hotel: '🏨' }[m] || '•');
+  const icon = m => ({ flight: '✈️', train: '🚄', bus: '🚌', taxi: '🚕', food: '🍖', hotel: '🏨' }[m] || '•');
   const sum = steps => steps.reduce((a, s) => a + (isNum(s.costJPY) ? s.costJPY : 0), 0);
   const leg = (dir, x) => `<article class="card flight-card route-card">
     <div class="f-head"><span class="f-dir">${dir}</span><span class="f-date">${esc(x.date)}</span></div>
