@@ -58,14 +58,14 @@
         },
         {
           "id": "shinkansen",
-          "name": "北陸新幹線 東京 → 長野",
-          "min": 9000,
-          "max": 9000,
-          "typical": 9000,
+          "name": "北陸新幹線 東京／上野 → 長野（指定席）",
+          "min": 10280,
+          "max": 10280,
+          "typical": 10280,
           "durationMin": "80–100",
-          "url": "https://www.eki-net.com/",
+          "url": "https://japantravel.navitime.com/zh-tw/booking/jr/search?departure=00006668&arrival=00006275&date=20270304&time=15:00",
           "status": "verified",
-          "checked": "2026-09 用戶核實"
+          "checked": "2026-11 用戶截圖（3/4 指定席；自由席 ¥9,750；KAGAYAKI 只有指定席）"
         },
         {
           "id": "nagano-bus",
@@ -108,7 +108,7 @@
             "shinkansen",
             "nagano-bus"
           ],
-          "typical": 15100,
+          "typical": 16380,
           "status": "verified",
           "default": true
         },
@@ -121,8 +121,8 @@
             "shinkansen",
             "nagano-bus"
           ],
-          "roundTripJPY": 27710,
-          "typical": 13855,
+          "roundTripJPY": 28990,
+          "typical": 14495,
           "status": "verified",
           "default": false
         },
@@ -143,7 +143,7 @@
             "shinkansen",
             "nagano-bus"
           ],
-          "typical": 12500,
+          "typical": 13780,
           "default": false,
           "status": "verified"
         },
@@ -394,8 +394,9 @@
             "mode": "train",
             "title": "北陸新幹線 HAKUTAKA 573 上野 → 長野",
             "detail": "19:40 到（東京 18:04 開）；後備 KAGAYAKI 515 東京 18:24 → 19:44",
-            "costJPY": 9000,
-            "costStatus": "verified"
+            "costJPY": 10280,
+            "costStatus": "verified",
+            "costNote": "指定席 ¥10,280（3/4 NAVITIME）"
           },
           {
             "time": "20:30",
@@ -439,8 +440,9 @@
             "mode": "train",
             "title": "北陸新幹線 長野 → 東京",
             "detail": "車程 80–100 分鐘",
-            "costJPY": 9000,
-            "costStatus": "verified"
+            "costJPY": 10280,
+            "costStatus": "verified",
+            "costNote": "指定席 ¥10,280（3/4 NAVITIME）"
           },
           {
             "time": "≈12:00",
@@ -649,7 +651,7 @@
             "第二件行李起每件另收 ¥1,500"
           ],
           "extraJPY": null,
-          "fareNote": "代替去程鐵路：HK$628／人（≈ ¥12,610），比鐵路 ¥15,100 平約 ¥2,490／人",
+          "fareNote": "代替去程鐵路：HK$628／人（≈ ¥12,610），比鐵路 ¥16,380 平約 ¥3,770／人",
           "risk": "高：13:20 落地至 15:00 開車，扣除入境、取行李及轉往 T3，緩衝只有約 20–40 分鐘，航班稍有延誤便可能趕不上；22:20 才到，接近酒店 23:00 入住截止",
           "url": "https://www.kkday.com/zh-hk/product/153935"
         }
