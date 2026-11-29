@@ -1,7 +1,7 @@
 {
   "meta": {
     "title": "Hakuba Valley 雪場比較數據",
-    "compiled": "2026-09-29",
+    "compiled": "2026-11-29",
     "currency": "JPY",
     "notes": [
       "雪票價格為 2025-26 季大人 1 日券（窗口價），2026-27 季價格多數尚未公佈，Hakuba Valley 全山通票 2026-27 已公佈為 ¥11,100。",
@@ -232,7 +232,7 @@
       "connections": [
         {
           "title": "抵達日 3/4：成田 → 栂池",
-          "text": "13:20 落地，入境及取行李約 60 分鐘；N'EX 約 60 分鐘到東京站、新幹線 80–100 分鐘到長野、巴士約 90–110 分鐘到栂池。預計 19:30–20:30 抵達，酒店 23:00 前可入住，當日不能滑雪。"
+          "text": "13:20 落地，入境及取行李約 60 分鐘；N'EX 到東京站後先吃燒肉，再坐新幹線到長野、巴士或的士到栂池。三個時間方案見「到達日」版塊，預計 20:30–22:10 抵達，酒店 23:00 前可入住。"
         },
         {
           "title": "回程日 3/9：栂池 → 成田",
@@ -446,6 +446,125 @@
           "name": "Hakuba Valley 接駁巴士",
           "url": "https://www.hakubavalley.com/en/access_en/shuttlebus_en/"
         }
+      ]
+    },
+    "selectedResort": "tsugaike",
+    "trip": {
+      "title": "栂池高原滑雪之旅",
+      "start": "2027-03-04",
+      "end": "2027-03-09",
+      "people": 2,
+      "skiDays": 4,
+      "nights": 5,
+      "skiDates": "3/5–3/8"
+    },
+    "arrivalPlans": {
+      "title": "到達日：東京燒肉後入栂池",
+      "date": "2027-03-04（四）",
+      "common": [
+        {
+          "time": "13:20",
+          "text": "HX604 抵達成田 T1；入境、取行李約 60 分鐘"
+        },
+        {
+          "time": "≈14:45",
+          "text": "N'EX 成田 T1 → 東京站（約每 30 分鐘一班，55–60 分鐘）"
+        },
+        {
+          "time": "≈15:45",
+          "text": "抵達東京站，行李放入大型儲物櫃或行李寄存處（2 個 23 kg 行李箱）"
+        }
+      ],
+      "plans": [
+        {
+          "id": "A",
+          "name": "方案 A：早燒肉・直達栂池",
+          "recommended": true,
+          "yakiniku": "15:45–17:00（東京站一帶）",
+          "steps": [
+            {
+              "time": "≈17:20",
+              "text": "北陸新幹線 東京 → 長野（80–100 分鐘）"
+            },
+            {
+              "time": "≈19:00",
+              "text": "Alpico 特急巴士 長野站東口 26 號站 → 栂池高原（90–110 分鐘）"
+            },
+            {
+              "time": "≈20:30–21:00",
+              "text": "抵達酒店（23:00 前入住）"
+            }
+          ],
+          "book": [
+            "新幹線指定席：乘車前 1 個月（2/4 10:00 日本時間）於 JR 東日本 えきねっと開售",
+            "Alpico 預約制巴士：2026-27 冬季時刻表公佈後即預約到栂池的班次"
+          ],
+          "extraJPY": 0,
+          "risk": "低：如航班延誤 1 小時，仍可改搭下一班新幹線及巴士"
+        },
+        {
+          "id": "B",
+          "name": "方案 B：正常晚餐・尾班巴士 + 的士",
+          "yakiniku": "16:00–17:45",
+          "steps": [
+            {
+              "time": "≈18:10",
+              "text": "北陸新幹線 東京 → 長野"
+            },
+            {
+              "time": "20:30",
+              "text": "Alpico 尾班巴士 長野 → 白馬八方巴士總站（約 70 分鐘；尾班未必到栂池）"
+            },
+            {
+              "time": "≈21:45",
+              "text": "的士 白馬八方 → 栂池（約 20–25 分鐘）"
+            },
+            {
+              "time": "≈22:10",
+              "text": "抵達酒店（23:00 入住截止，須預先通知酒店）"
+            }
+          ],
+          "book": [
+            "新幹線指定席（同上）",
+            "Alpico 20:30 尾班巴士座位",
+            "預約白馬的士或請酒店代約"
+          ],
+          "extraJPY": 6000,
+          "extraNote": "的士約 ¥5,000–7,000／車（估算）",
+          "risk": "中：錯過 20:30 尾班巴士便要轉用方案 C"
+        },
+        {
+          "id": "C",
+          "name": "方案 C：慢慢食・預約的士直達",
+          "yakiniku": "16:00–18:30",
+          "steps": [
+            {
+              "time": "≈19:00",
+              "text": "北陸新幹線 東京 → 長野"
+            },
+            {
+              "time": "≈20:30",
+              "text": "預約的士／包車 長野站 → 栂池（約 60 km，70–80 分鐘）"
+            },
+            {
+              "time": "≈21:50",
+              "text": "抵達酒店（須預先通知酒店較晚到達）"
+            }
+          ],
+          "book": [
+            "新幹線指定席（同上）",
+            "長野的士／包車：出發前預約，確認可載 2 個大行李箱"
+          ],
+          "extraJPY": 30000,
+          "extraNote": "的士／包車約 ¥25,000–35,000／車（估算，須報價）",
+          "risk": "低（但最貴）：不受巴士班次限制"
+        }
+      ],
+      "tips": [
+        "JR 指定席可在開車前免費更改一次，時間有浮動時可先訂方案 A 的班次，視乎情況改遲。",
+        "東京站大型儲物櫃數量有限，建議兩人輪流看管行李，或選擇可放行李的燒肉店。",
+        "酒店電話 +81 261-72-5154：預計 21:30 後到達便先致電或電郵通知。",
+        "官方 2026-27 冬季巴士時刻表未公佈，以上巴士時間為估算。"
       ]
     }
   },
@@ -838,14 +957,25 @@
         "longestKm": 4.6
       },
       "ticket": {
-        "adult1Day": 6500,
-        "season": "2026-27 早鳥 1 日券（不可取消，截止購買 2026-11-30）；可取消版 ¥7,280；2025-26 正價 ¥8,200",
+        "adult1Day": 7500,
+        "season": "已購買 早割ランチパック 1 日券（大人，含餐券）：8 張 ¥60,000（2 人 × 4 日）",
         "url": "https://tsugaike.nippon-ski.com/ja/earley-lift-ticket.html",
         "status": "verified",
         "regular2025_26": 8200,
-        "checked": "2026-09 用戶核實",
-        "priceType": "early-bird",
-        "purchaseBy": "2026-11-30"
+        "checked": "2026-11 用戶已購買",
+        "priceType": "purchased",
+        "purchased": {
+          "product": "早割ランチパック 1日券 大人",
+          "productCode": "1day early with meal voucher adult",
+          "includes": [
+            "早割パック 1 日券 大人",
+            "食事券（餐券）"
+          ],
+          "qty": 8,
+          "totalJPY": 60000,
+          "perTicketJPY": 7500,
+          "coverage": "2 人 × 4 日（3/5–3/8）"
+        }
       },
       "access": {
         "fromHakubaStationMin": 20,
@@ -867,7 +997,7 @@
           "booking": "https://www.booking.com/searchresults.html?ss=Tsugaike+Kogen",
           "googleHotels": "https://www.google.com/travel/search?q=Tsugaike%20Kogen%20hotels"
         },
-        "priceNote": "已預訂 hareruya tsugaike（晴レル家 栂池）：5 晚 ¥107,800（每晚 ¥21,560），2027-03-04 至 03-09",
+        "priceNote": "已預訂 hareruya tsugaike（晴レル家 栂池）標準雙床房，2 位成人：5 晚 ¥107,800（房價 ¥98,000 ＋ 稅 ¥9,800；每晚 ¥21,560），2027-03-04 至 03-09",
         "defaultRoomPrice": 21560,
         "selected": {
           "name": "hareruya tsugaike（晴レル家 栂池）",
@@ -881,7 +1011,14 @@
           "perNightJPY": 21560,
           "address": "長野県北安曇郡小谷村大字千国乙12840-1",
           "googleMapsUrl": "https://www.google.com/maps/search/?api=1&query=%E6%99%B4%E3%83%AC%E3%83%AB%E5%AE%B6%20%E6%A0%82%E6%B1%A0",
-          "checked": "2026-11 用戶收據核實"
+          "checked": "2026-11 用戶已購買",
+          "room": "標準雙床房",
+          "guests": 2,
+          "subtotalJPY": 98000,
+          "taxJPY": 9800,
+          "phone": "+81 261-72-5154",
+          "freeCancelUntil": "2027-02-24 23:59（日本時間）",
+          "cancellation": "截至入住日 7 天前可免費取消；2027-02-25 00:00 起取消或未入住須付全額 ¥107,800"
         }
       },
       "beginnerScore": 5,
@@ -903,23 +1040,13 @@
       "checkedPrices": [
         {
           "category": "雪票",
-          "item": "早鳥 1 日券（可取消）",
-          "price": 7280,
-          "currency": "JPY",
-          "cancellable": true,
-          "purchaseBy": "2026-11-30",
-          "url": "https://tsugaike.nippon-ski.com/ja/earley-lift-ticket.html",
-          "checked": "2026-09 用戶核實"
-        },
-        {
-          "category": "雪票",
-          "item": "早鳥 1 日券（不可取消）",
-          "price": 6500,
+          "item": "早割ランチパック 1 日券 大人（含餐券）× 8（已購買）",
+          "price": 60000,
           "currency": "JPY",
           "cancellable": false,
-          "purchaseBy": "2026-11-30",
           "url": "https://tsugaike.nippon-ski.com/ja/earley-lift-ticket.html",
-          "checked": "2026-09 用戶核實"
+          "checked": "2026-11 用戶已購買",
+          "note": "2 人 × 4 日；每張 ¥7,500 = 早割 1 日券 + 餐券"
         },
         {
           "category": "租借",
@@ -933,13 +1060,13 @@
         },
         {
           "category": "住宿",
-          "item": "hareruya tsugaike（晴レル家 栂池）5 晚總價（已預訂）",
+          "item": "hareruya tsugaike（晴レル家 栂池）標準雙床房 2 人 5 晚（已預訂）",
           "price": 107800,
           "currency": "JPY",
           "cancellable": false,
           "url": null,
           "checked": "2026-11 用戶收據核實",
-          "note": "2027-03-04 至 03-09；每晚 ¥21,560；入住 15:00–23:00、退房 06:00–10:00"
+          "note": "2027-03-04 至 03-09；房價 ¥98,000 ＋ 稅 ¥9,800；2027-02-24 23:59 前免費取消"
         },
         {
           "category": "住宿",
