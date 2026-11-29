@@ -9,12 +9,12 @@
 單頁行程網站：[`index.html`](index.html)（數據來自 `data/resorts.json`，結構參考 ZhangJiaJie）。已決定栂池高原，網站按行程次序排列，其他雪場比較資料摺疊於最下方。修改紀錄見 [`CHANGELOG.md`](CHANGELOG.md)。
 
 - **版面**：總覽 → 已購買／已預訂 → 航班 → 交通 → 到達日方案 → 栂池 → 預算 → 注意事項 → 其他雪場（摺疊）
-- **功能**：雪場地圖輪播與全清放大（滾輪／雙指縮放、拖曳）、雪場位置地圖（點擊開 Google Maps）、可排序比較表、雪場翻轉卡、JPY/HKD 預算試算（雪票、住宿、交通、雪具租借）、深色模式
+- **功能**：雪場地圖輪播與全清放大（滾輪／雙指縮放、拖曳）、雪場位置地圖（點擊開 Google Maps）、可排序比較表、雪場翻轉卡、JPY/HKD 預算試算（雪票、住宿、交通、雪具租借）、深色模式、頁頂下拉後縮細
 - **本地預覽**：在專案資料夾執行 `python3 -m http.server`，開啟 <http://localhost:8000>（直接雙擊 `index.html` 會因瀏覽器安全限制讀不到 JSON）
 - **上線**：GitHub → Settings → Pages → 選擇分支與 `/ (root)`
 - **更新數據**：只需修改 `data/resorts.json`，網頁自動更新
 - **核對費用**：[`docs/cost-fact-check.md`](docs/cost-fact-check.md)（逐項清單 + 官方連結）
-- **測試**：`node tests/site.test.js`（Playwright，598 項：數據核對、排序、預算計算、燈箱縮放、手機版、深色模式、後備地圖等），用法見檔案開頭
+- **測試**：`node tests/site.test.js`（Playwright，624 項：數據核對、排序、預算計算、燈箱縮放、手機版、深色模式、後備地圖等），用法見檔案開頭
 
 | 雪場 | skiresort | 官網 | 地圖 |
 |---|---|---|---|

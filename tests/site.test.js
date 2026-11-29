@@ -681,6 +681,43 @@ const yen = n => '¥' + Math.round(n).toLocaleString('en-US');
   eq(page.errors.length, 0, '摺疊測試無 JS 錯誤：' + page.errors.join(' | '));
   await ctx.close();
 
+  // ---------- 14c. Compact header on scroll ----------
+  console.log('\n[14c] 頁頂下拉後縮細');
+  for (const [label, opts] of [['電腦版', { viewport: { width: 1366, height: 900 } }], ['手機版', { viewport: { width: 375, height: 812 }, isMobile: true, hasTouch: true }]]) {
+    ({ ctx, page } = await newPage(opts));
+    await page.goto(BASE); await page.waitForSelector('.flip');
+    await page.addStyleTag({ content: 'html{scroll-behavior:auto!important} *{transition:none!important}' });
+    const h0 = await page.$eval('.site-header', el => el.getBoundingClientRect().height);
+    ok(!(await page.$eval('.site-header', el => el.classList.contains('is-compact'))), `${label}：頁頂未下拉時為正常大小`);
+    eq((await page.textContent('.brand-text strong')).trim(), '3/4 – 3/9 · 2 位成人 · 栂池', `${label}：頁頂日期小字`);
+    await page.evaluate(() => window.scrollTo(0, 30)); await page.waitForTimeout(150);
+    ok(!(await page.$eval('.site-header', el => el.classList.contains('is-compact'))), `${label}：下拉 30px 未縮細（門檻 40px）`);
+    await page.evaluate(() => window.scrollTo(0, 600)); await page.waitForTimeout(150);
+    ok(await page.$eval('.site-header', el => el.classList.contains('is-compact')), `${label}：下拉後加上 is-compact`);
+    const h1 = await page.$eval('.site-header', el => el.getBoundingClientRect().height);
+    ok(h1 < h0 - 10, `${label}：頁頂高度 ${Math.round(h0)}px → ${Math.round(h1)}px`);
+    ok(!(await page.locator('.brand-text span').isVisible()), `${label}：縮細後隱藏大標題`);
+    ok(await page.locator('.brand-text strong').isVisible(), `${label}：縮細後保留日期`);
+    ok(await page.locator('#themeToggle').isVisible(), `${label}：深色模式按鈕照舊可用`);
+    const btn = await page.$eval('#themeToggle', el => el.getBoundingClientRect().height);
+    ok(btn >= 32, `${label}：按鈕高度 ${Math.round(btn)}px ≥ 32px`);
+    if (label === '手機版') {
+      await page.click('#navToggle');
+      ok(await page.locator('#siteNav').isVisible(), '手機版：縮細後選單照舊可打開');
+      await page.click('#siteNav a[href="#budget"]'); await page.waitForTimeout(200);
+    } else {
+      ok(await page.locator('.site-nav a[href="#budget"]').isVisible(), '電腦版：縮細後導覽連結可見');
+    }
+    const top = await page.$eval('.site-header', el => el.getBoundingClientRect().top);
+    eq(Math.round(top), 0, `${label}：頁頂保持置頂`);
+    await page.evaluate(() => window.scrollTo(0, 0)); await page.waitForTimeout(150);
+    ok(!(await page.$eval('.site-header', el => el.classList.contains('is-compact'))), `${label}：回到頂部後恢復正常大小`);
+    eq(page.errors.length, 0, `${label}：無 JS 錯誤`);
+    if (label === '電腦版') { await page.evaluate(() => window.scrollTo(0, 600)); await page.waitForTimeout(150); await page.screenshot({ path: path.join(SHOTS, 'compact-desktop.png'), clip: { x: 0, y: 0, width: 1366, height: 160 } }); }
+    else { await page.evaluate(() => window.scrollTo(0, 600)); await page.waitForTimeout(150); await page.screenshot({ path: path.join(SHOTS, 'compact-mobile.png'), clip: { x: 0, y: 0, width: 375, height: 160 } }); }
+    await ctx.close();
+  }
+
   // ---------- 15. Keyboard a11y ----------
   console.log('\n[15] 鍵盤操作');
   ({ ctx, page } = await newPage());
