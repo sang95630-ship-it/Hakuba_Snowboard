@@ -48,7 +48,7 @@ const yen = n => '¥' + Math.round(n).toLocaleString('en-US');
   eq(await page.locator('.stay-card').count(), 5, '住宿卡 5 張');
   for (const id of ['overview', 'booked', 'flights', 'route', 'arrival', 'tsugaike', 'budget', 'notes', 'others', 'maps', 'location', 'compare', 'lifts', 'resorts', 'stay'])
     ok(await page.locator('#' + id).count() === 1, `版塊 #${id} 存在`);
-  eq(await page.title(), '白馬雪場比較', '頁面標題');
+  eq(await page.title(), '栂池滑雪之旅', '頁面標題');
 
   // ---------- 1a. Trip-first layout ----------
   console.log('\n[1a] 已決定栂池：版面次序與摺疊');
@@ -64,7 +64,7 @@ const yen = n => '¥' + Math.round(n).toLocaleString('en-US');
   eq(JSON.stringify(navs), JSON.stringify(['#overview', '#booked', '#flights', '#route', '#arrival', '#tsugaike', '#budget', '#notes', '#others']), '導覽列');
   // hero
   const heroTxt = await page.textContent('#overview');
-  for (const t of ['栂池高原滑雪之旅', '2027-03-04', '2027-03-09', '2 人', '住 5 晚、滑雪 4 天', '3/4 – 3/9', '週四至週二', '2027-02-24', 'hareruya tsugaike'])
+  for (const t of ['栂池滑雪之旅', '2027-03-04', '2027-03-09', '2 人', '住 5 晚、滑雪 4 天', '3/4 – 3/9', '週四至週二', '2027-02-24', 'hareruya tsugaike'])
     ok(heroTxt.includes(t), `Hero 含「${t}」`);
   const paidJpy = 107800 + 60000 + 2 * 2485 / 0.0498;
   eq((await page.locator('.stat-card').nth(2).locator('strong').textContent()).trim(), '≈ HK$' + Math.round(paidJpy * 0.0498).toLocaleString('en-US'), 'Hero 已付合共 HKD');
@@ -77,7 +77,14 @@ const yen = n => '¥' + Math.round(n).toLocaleString('en-US');
   ok(!(await page.textContent('body')).includes('CHAN') && !(await page.textContent('body')).includes('094102'), '沒有公開乘客姓名或付款資料');
   // arrival plans
   const ap = data.meta.arrivalPlans;
-  eq(await page.locator('#arrival .plan-card').count(), 3, '到達日 3 個方案');
+  eq(await page.locator('#arrival .plan-card').count(), 4, '到達日 4 個方案');
+  const pd = page.locator('#arrival .plan-card[data-plan="D"]');
+  const pdt = await pd.textContent();
+  for (const t of ['KKday SL105', '15:00', 'T3', '22:20', '親之原停車場', 'HK$628', '¥12,610', '2/21', '¥1,500', '23:00'])
+    ok(pdt.includes(t), `方案 D 含「${t}」`);
+  eq(await pd.locator('a').getAttribute('href'), 'https://www.kkday.com/zh-hk/product/153935', '方案 D KKday 連結（已去除追蹤參數）');
+  eq(await page.$eval('.brand-text span', el => el.textContent.trim()), '栂池滑雪之旅', '頁頂標題');
+  ok((await page.textContent('#route')).includes('KKday SL105'), '栂池交通列出 KKday 巴士');
   eq(await page.locator('#arrival .plan-card.is-rec').count(), 1, '1 個建議方案');
   const atxt = await page.textContent('#arrival');
   for (const t of ['燒肉', '方案 A', '方案 B', '方案 C', '2/4 10:00', 'えきねっと', '20:30', '+81 261-72-5154', '計劃'])
@@ -266,6 +273,10 @@ const yen = n => '¥' + Math.round(n).toLocaleString('en-US');
   const legTxt = await page.textContent('#legList');
   ok(legTxt.includes('¥2,600') && legTxt.includes('¥9,000') && legTxt.includes('¥3,500'), '分段價錢 2,600 / 9,000 / 3,500');
   eq(await page.locator('#legList a').count(), 3, '分段均有來源連結');
+  await page.selectOption('#bRoute', 'kkday-bus-rail');
+  ok((await page.textContent('#resultRows')).includes('往返 ¥27,710 × 2 人 = ¥55,420'), 'KKday 去程＋鐵路回程 ¥27,710／人');
+  eq(await page.locator('#legList li').count(), 4, 'KKday 方案分段 4 段');
+  ok((await page.textContent('#bRoute')).includes('¥27,710／來回'), '選項顯示來回價');
   await page.selectOption('#bRoute', 'airport');
   ok((await page.textContent('#resultRows')).includes('往返 ¥11,000 × 2 程'), '切換機場接駁');
   await page.selectOption('#bRoute', 'narita-rail');
