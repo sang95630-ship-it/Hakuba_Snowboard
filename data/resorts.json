@@ -33,6 +33,18 @@
       "status": "2025-26 季參考價，每人單程；2026-27 季公佈後更新",
       "transport": [
         {
+          "id": "kkday-airport-bus",
+          "name": "KKday SL105 成田 T3 → 栂池高原（去程，15:00 開）",
+          "min": 12610,
+          "max": 12610,
+          "typical": 12610,
+          "priceHKD": 628,
+          "durationMin": "約 440",
+          "status": "verified",
+          "checked": "2026-11 用戶截圖",
+          "url": "https://www.kkday.com/zh-hk/product/153935"
+        },
+        {
           "id": "narita-nex",
           "name": "成田特快 N'EX 成田機場 → 東京站（14 日來回票 ¥5,200 ÷ 2）",
           "min": 2600,
@@ -99,6 +111,20 @@
           "typical": 15100,
           "status": "verified",
           "default": true
+        },
+        {
+          "id": "kkday-bus-rail",
+          "name": "去程 KKday 機場直達巴士＋回程鐵路",
+          "legs": [
+            "kkday-airport-bus",
+            "narita-nex",
+            "shinkansen",
+            "nagano-bus"
+          ],
+          "roundTripJPY": 27710,
+          "typical": 13855,
+          "status": "verified",
+          "default": false
         },
         {
           "id": "airport",
@@ -426,6 +452,7 @@
       },
       "local": "住宿與栂池高原滑雪場地址同為千国乙 12840-1，滑雪日可步行往返，毋須乘谷內接駁巴士。",
       "alternatives": [
+        "KKday SL105 成田／羽田 → 白馬地區巴士：成田 T3 15:00 開，約 22:20 到栂池高原；3/4 每位 HK$628（≈ ¥12,610），只有去程。詳見「到達日」方案 D。",
         "Nagano Snow Shuttle 成田 → 白馬：約 ¥11,000，但 2026-27 季營運期據報只到 3 月 7 日或 14 日，請先確認 3/9 是否仍有班次。",
         "Tsugaike 2026-27 季據報取消夜間滑雪。"
       ],
@@ -445,12 +472,16 @@
         {
           "name": "Hakuba Valley 接駁巴士",
           "url": "https://www.hakubavalley.com/en/access_en/shuttlebus_en/"
+        },
+        {
+          "name": "KKday SL105 機場巴士",
+          "url": "https://www.kkday.com/zh-hk/product/153935"
         }
       ]
     },
     "selectedResort": "tsugaike",
     "trip": {
-      "title": "栂池高原滑雪之旅",
+      "title": "栂池滑雪之旅",
       "start": "2027-03-04",
       "end": "2027-03-09",
       "people": 2,
@@ -558,9 +589,42 @@
           "extraJPY": 30000,
           "extraNote": "的士／包車約 ¥25,000–35,000／車（估算，須報價）",
           "risk": "低（但最貴）：不受巴士班次限制"
+        },
+        {
+          "id": "D",
+          "name": "方案 D：成田直達巴士（KKday SL105）",
+          "yakiniku": "不去東京（改為機場或車上用餐）",
+          "steps": [
+            {
+              "time": "≈14:20",
+              "text": "入境、取行李後，由 T1 轉往 T3（機場免費接駁巴士）"
+            },
+            {
+              "time": "15:00",
+              "text": "成田機場 T3 6 號登機口上車（座位已預留；車內廣播為日文）"
+            },
+            {
+              "time": "≈22:20",
+              "text": "到達 栂池高原 A（親之原停車場）；栂池高原 C（Hotel Grand Jam 栂池）約 22:25"
+            },
+            {
+              "time": "≈22:30",
+              "text": "步行到酒店（23:00 入住截止，須預先通知酒店）"
+            }
+          ],
+          "book": [
+            "KKday 預訂 3/4 班次，上車：成田 T3；下車：栂池高原 A（或 C，以較近酒店者為準）",
+            "11 天前（2/21 或之前）可免費取消；8–10 天前收 20%，3–7 天前收 30%，2 天前收 40%，0–1 天前不可取消",
+            "第二件行李起每件另收 ¥1,500"
+          ],
+          "extraJPY": null,
+          "fareNote": "代替去程鐵路：HK$628／人（≈ ¥12,610），比鐵路 ¥15,100 平約 ¥2,490／人",
+          "risk": "高：13:20 落地至 15:00 開車，扣除入境、取行李及轉往 T3，緩衝只有約 20–40 分鐘，航班稍有延誤便可能趕不上；22:20 才到，接近酒店 23:00 入住截止",
+          "url": "https://www.kkday.com/zh-hk/product/153935"
         }
       ],
       "tips": [
+        "方案 D 不經東京，最省轉車及行李搬運，但放棄燒肉，而且最遲到達。",
         "JR 指定席可在開車前免費更改一次，時間有浮動時可先訂方案 A 的班次，視乎情況改遲。",
         "東京站大型儲物櫃數量有限，建議兩人輪流看管行李，或選擇可放行李的燒肉店。",
         "酒店電話 +81 261-72-5154：預計 21:30 後到達便先致電或電郵通知。",
