@@ -150,6 +150,15 @@ const yen = n => '¥' + Math.round(n).toLocaleString('en-US');
   ok(icons.includes('🚕') && icons.includes('🍖'), '去程的士及燒肉圖示');
   ok(rtxt.includes('¥3,800') && rtxt.includes('估算'), '長野→栂池 ¥3,800 標示估算');
   eq(await page.locator('#route .link-row a').count(), rp.sources.length, '路線來源連結');
+  const dg = page.locator('#route figure.route-diagram img');
+  eq(await dg.count(), 1, '交通版塊有路線參考圖');
+  eq(await dg.getAttribute('src'), 'assets/route/narita-hakuba-fastest.webp', '參考圖為 WebP');
+  ok((await dg.getAttribute('alt')).includes('4 小時 30 分'), '參考圖有替代文字');
+  await dg.scrollIntoViewIfNeeded();
+  await page.waitForFunction(() => { const i = document.querySelector('#route figure.route-diagram img'); return i && i.complete && i.naturalWidth > 0; }, null, { timeout: 5000 }).catch(() => {});
+  ok(await dg.evaluate(el => el.complete && el.naturalWidth === 2322), '參考圖成功載入');
+  ok(await dg.evaluate(el => el.getBoundingClientRect().width <= document.documentElement.clientWidth), '參考圖不超出畫面闊度');
+  ok((await page.textContent('#route figure.route-diagram figcaption')).includes('¥10,280'), '參考圖說明註明新幹線以 ¥10,280 計');
   ok(await page.$$eval('#route a[href^="http"]', as => as.every(a => a.target === '_blank' && a.rel.includes('noopener'))), '路線外部連結新分頁 + noopener');
 
   // ---------- 2. Data fidelity ----------
