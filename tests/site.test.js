@@ -144,7 +144,7 @@ const yen = n => '¥' + Math.round(n).toLocaleString('en-US');
   for (const t of ['13:20', 'N\'EX', '北陸新幹線', '長野站東口', 'hareruya tsugaike', '15:00–23:00', '07:30–08:00', 'HX609 起飛', '19:55', '20:30', '計劃'])
     ok(rtxt.includes(t), `路線含「${t}」`);
   const totals = await page.$$eval('#route .route-total strong', x => x.map(e => e.textContent.trim()));
-  eq(JSON.stringify(totals), JSON.stringify(['¥18,080', '¥15,400']), '去程 ¥18,080（Skyliner＋新幹線＋巴士＋的士）、回程 ¥15,400／人');
+  eq(JSON.stringify(totals), JSON.stringify(['¥19,360', '¥16,680']), '去程 ¥19,360（Skyliner＋新幹線＋巴士＋的士）、回程 ¥16,680／人');
   for (const t of ['Skyliner', '上野燒肉', 'HAKUTAKA 573', '白馬八方巴士總站', '的士 白馬八方 → 栂池', '¥2,580']) ok(rtxt.includes(t), `去程含「${t}」`);
   const icons = await page.$$eval('#route .route-card:first-child .route-icon', x => x.map(e => e.textContent));
   ok(icons.includes('🚕') && icons.includes('🍖'), '去程的士及燒肉圖示');
@@ -260,34 +260,34 @@ const yen = n => '¥' + Math.round(n).toLocaleString('en-US');
   eq(await page.inputValue('#bRoomPrice'), '21560', '預設房價 = 已預訂酒店 ¥107,800 ÷ 5 晚');
   ok((await page.textContent('#roomHint')).includes('hareruya tsugaike') && (await page.textContent('#roomHint')).includes('¥107,800'), '住宿提示顯示已預訂酒店');
   eq(await page.inputValue('#bShuttle'), '0', '住栂池酒店：接駁巴士預設 0 程');
-  // default 2 人 4 日 5 晚: 52,000 + 107,800 + 60,400 + 94,000 + 機票 2×2485/0.0498
+  // default 2 人 4 日 5 晚: 52,000 + 107,800 + 65,520 + 94,000 + 機票 2×2485/0.0498
   eq(await page.inputValue('#bDays'), '4', '預設滑雪 4 日（按航班）');
-  eq(await total(), yen(60000 + 107800 + 60400 + 94000 + 2 * 2485 / 0.0498), '預設總額（含機票）');
-  eq(await total(), '¥421,999', '預設總額 ¥421,999');
-  eq((await page.textContent('#totalHkd')).trim(), 'HK$21,016', '預設總額 HKD（0.0498）');
+  eq(await total(), yen(60000 + 107800 + 65520 + 94000 + 2 * 2485 / 0.0498), '預設總額（含機票）');
+  eq(await total(), '¥427,119', '預設總額 ¥427,119');
+  eq((await page.textContent('#totalHkd')).trim(), 'HK$21,271', '預設總額 HKD（0.0498）');
   ok((await page.textContent('#passAdvice')).includes('¥23,200'), '全山通票比較：目前便宜 ¥23,200');
   ok((await page.textContent('#dayList')).includes('¥7,500 已購'), '每日選單標示栂池已購價');
   const resText = await page.textContent('#resultRows');
-  ok(resText.includes('¥60,000') && resText.includes('¥107,800') && resText.includes('HK$5,368') && resText.includes('¥60,400') && resText.includes('¥94,000'), '四項小計正確');
+  ok(resText.includes('¥60,000') && resText.includes('¥107,800') && resText.includes('HK$5,368') && resText.includes('¥65,520') && resText.includes('¥94,000'), '四項小計正確');
   ok(resText.includes('接駁巴士 ¥0'), '接駁巴士 ¥0');
   ok(resText.includes('HK$4,970') && resText.includes('HK$2,485 × 2 人'), '機票 HK$2,485 × 2 = HK$4,970');
-  ok(resText.includes('每人平均 ¥211,000'), '每人平均');
+  ok(resText.includes('每人平均 ¥213,560'), '每人平均');
   ok(resText.includes('每人 ¥30,000'), '雪票每人 ¥7,500 × 4 = 已購 ¥60,000 ÷ 2');
   const withFlight = await total();
   await page.uncheck('#bFlight');
-  eq(await total(), yen(60000 + 107800 + 60400 + 94000), '取消機票後總額');
+  eq(await total(), yen(60000 + 107800 + 65520 + 94000), '取消機票後總額');
   ok(!(await page.textContent('#resultRows')).includes('機票'), '取消後不顯示機票行');
   await page.check('#bFlight');
   eq(await total(), withFlight, '重新勾選機票');
-  ok(resText.includes('往返 ¥15,100 × 2 程'), '交通按成田鐵路 ¥15,100／程');
+  ok(resText.includes('往返 ¥16,380 × 2 程'), '交通按成田鐵路 ¥16,380／程');
   eq(await page.locator('#legList li').count(), 3, '交通分段 3 段');
   const legTxt = await page.textContent('#legList');
-  ok(legTxt.includes('¥2,600') && legTxt.includes('¥9,000') && legTxt.includes('¥3,500'), '分段價錢 2,600 / 9,000 / 3,500');
+  ok(legTxt.includes('¥2,600') && legTxt.includes('¥10,280') && legTxt.includes('¥3,500'), '分段價錢 2,600 / 10,280 / 3,500');
   eq(await page.locator('#legList a').count(), 3, '分段均有來源連結');
   await page.selectOption('#bRoute', 'kkday-bus-rail');
-  ok((await page.textContent('#resultRows')).includes('往返 ¥27,710 × 2 人 = ¥55,420'), 'KKday 去程＋鐵路回程 ¥27,710／人');
+  ok((await page.textContent('#resultRows')).includes('往返 ¥28,990 × 2 人 = ¥57,980'), 'KKday 去程＋鐵路回程 ¥28,990／人');
   eq(await page.locator('#legList li').count(), 4, 'KKday 方案分段 4 段');
-  ok((await page.textContent('#bRoute')).includes('¥27,710／來回'), '選項顯示來回價');
+  ok((await page.textContent('#bRoute')).includes('¥28,990／來回'), '選項顯示來回價');
   await page.selectOption('#bRoute', 'airport');
   ok((await page.textContent('#resultRows')).includes('往返 ¥11,000 × 2 程'), '切換機場接駁');
   await page.selectOption('#bRoute', 'narita-rail');
@@ -295,11 +295,11 @@ const yen = n => '¥' + Math.round(n).toLocaleString('en-US');
   await page.fill('#bPeople', '3'); await page.dispatchEvent('#bPeople', 'input');
   eq(await page.inputValue('#bRooms'), '2', '3 人自動 2 房');
   eq(await page.inputValue('#bRentPeople'), '3', '租借人數跟隨');
-  // ticket 7500*4*3; lodging 21560*2*5; transport 15100*2*3（接駁 0）; rental (46000+1000)*3
-  eq(await total(), yen(90000 + 215600 + 90600 + 141000 + 3 * 2485 / 0.0498), '3 人總額（含機票）');
+  // ticket 7500*4*3; lodging 21560*2*5; transport 16380*2*3（接駁 0）; rental (46000+1000)*3
+  eq(await total(), yen(90000 + 215600 + 98280 + 141000 + 3 * 2485 / 0.0498), '3 人總額（含機票）');
 
   await page.click('[data-fill="valley"]');
-  eq(await total(), yen(124800 + 215600 + 90600 + 141000 + 3 * 2485 / 0.0498), '全山通票總額（接駁免費）');
+  eq(await total(), yen(124800 + 215600 + 98280 + 141000 + 3 * 2485 / 0.0498), '全山通票總額（接駁免費）');
   ok((await page.textContent('#passAdvice')).includes('已全部使用全山通票'), '全山通票提示');
 
   await page.fill('#bDays', '3'); await page.dispatchEvent('#bDays', 'input');
