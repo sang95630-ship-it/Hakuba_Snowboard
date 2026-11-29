@@ -90,8 +90,16 @@ const yen = n => '¥' + Math.round(n).toLocaleString('en-US');
   for (const t of ['燒肉', '方案 A', '方案 B', '方案 C', '2/4 10:00', 'えきねっと', '20:30', '+81 261-72-5154', '計劃'])
     ok(atxt.includes(t), `到達日含「${t}」`);
   const extras = await page.$$eval('#arrival .plan-extra strong', x => x.map(e => e.textContent.trim()));
-  eq(extras[0], '¥0', '方案 A 無額外交通');
-  ok(extras[1].includes('¥6,000') && extras[2].includes('¥30,000'), '方案 B／C 額外交通估算');
+  ok(extras[0].includes('¥6,000') && extras[1].includes('¥6,000') && extras[2].includes('¥30,000'), '方案 A／B 的士、C 包車額外交通估算');
+  const pb = page.locator('#arrival .plan-card[data-plan="B"]');
+  ok(await pb.evaluate(el => el.classList.contains('is-rec')), '方案 B 為建議方案');
+  const pbt = await pb.textContent();
+  for (const t of ['上野', 'HAKUTAKA 573', '19:40', '20:30', '21:40', '不停栂池', '18:40 ASAMA 625', '現場購票', '¥25,000–35,000'])
+    ok(pbt.includes(t), `方案 B 含「${t}」`);
+  const comTxt = await page.textContent('#arrival .arrival-common');
+  for (const t of ['Skyliner', '京成上野', '15:23', '≈14:25', 'Visit Japan Web']) ok(comTxt.includes(t), `共同部分含「${t}」`);
+  ok(atxt.includes('15:20') && atxt.includes('17:00、17:10、18:20、20:30'), 'Alpico 冬季班次及預約制最後 15:20');
+  ok(!atxt.includes('直達栂池（90'), '已移除不存在的長野→栂池直達巴士');
   ap.plans.forEach((pl, i) => ok(pl.steps.length > 0 && pl.book.length > 0, `方案 ${pl.id} 有步驟及預訂項目`));
   // selected resort side panel
   const side = await page.textContent('#tsugaike .selected-side');
@@ -136,7 +144,10 @@ const yen = n => '¥' + Math.round(n).toLocaleString('en-US');
   for (const t of ['13:20', 'N\'EX', '北陸新幹線', '長野站東口', 'hareruya tsugaike', '15:00–23:00', '07:30–08:00', 'HX609 起飛', '19:55', '20:30', '計劃'])
     ok(rtxt.includes(t), `路線含「${t}」`);
   const totals = await page.$$eval('#route .route-total strong', x => x.map(e => e.textContent.trim()));
-  eq(JSON.stringify(totals), JSON.stringify(['¥15,400', '¥15,400']), '去程、回程交通小計各 ¥15,400／人');
+  eq(JSON.stringify(totals), JSON.stringify(['¥18,080', '¥15,400']), '去程 ¥18,080（Skyliner＋新幹線＋巴士＋的士）、回程 ¥15,400／人');
+  for (const t of ['Skyliner', '上野燒肉', 'HAKUTAKA 573', '白馬八方巴士總站', '的士 白馬八方 → 栂池', '¥2,580']) ok(rtxt.includes(t), `去程含「${t}」`);
+  const icons = await page.$$eval('#route .route-card:first-child .route-icon', x => x.map(e => e.textContent));
+  ok(icons.includes('🚕') && icons.includes('🍖'), '去程的士及燒肉圖示');
   ok(rtxt.includes('¥3,800') && rtxt.includes('估算'), '長野→栂池 ¥3,800 標示估算');
   eq(await page.locator('#route .link-row a').count(), rp.sources.length, '路線來源連結');
   ok(await page.$$eval('#route a[href^="http"]', as => as.every(a => a.target === '_blank' && a.rel.includes('noopener'))), '路線外部連結新分頁 + noopener');
