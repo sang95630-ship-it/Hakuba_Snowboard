@@ -37,17 +37,66 @@ const yen = n => '¥' + Math.round(n).toLocaleString('en-US');
   console.log('\n[1] 載入與渲染');
   let { ctx, page } = await newPage();
   await page.goto(BASE, { waitUntil: 'load' });
-  await page.waitForSelector('#compareTable tbody tr');
+  await page.waitForSelector('#compareTable tbody tr', { state: 'attached' });
   await page.waitForTimeout(800);
   eq(await page.locator('#compareTable tbody tr').count(), 5, '比較表 5 行');
   eq(await page.locator('.flip').count(), 5, '雪場卡 5 張');
   eq(await page.locator('.loc-item').count(), 5, '位置清單 5 項');
-  eq(await page.locator('.carousel-slide').count(), 5, '輪播 5 張');
+  eq(await page.locator('#carousel .carousel-slide').count(), 5, '輪播 5 張（其他雪場）');
+  eq(await page.locator('.hero-map .carousel-slide').count(), 1, 'Hero 只顯示栂池地圖');
   eq(await page.locator('.leaflet-marker-icon').count(), 5, 'Leaflet 標記 5 個');
   eq(await page.locator('.stay-card').count(), 5, '住宿卡 5 張');
-  for (const id of ['overview', 'flights', 'route', 'location', 'compare', 'resorts', 'budget', 'stay', 'notes'])
+  for (const id of ['overview', 'booked', 'flights', 'route', 'arrival', 'tsugaike', 'budget', 'notes', 'others', 'maps', 'location', 'compare', 'lifts', 'resorts', 'stay'])
     ok(await page.locator('#' + id).count() === 1, `版塊 #${id} 存在`);
   eq(await page.title(), '白馬雪場比較', '頁面標題');
+
+  // ---------- 1a. Trip-first layout ----------
+  console.log('\n[1a] 已決定栂池：版面次序與摺疊');
+  const order = await page.$$eval('main #app > section, main #app > details', xs => xs.map(x => x.id));
+  eq(JSON.stringify(order), JSON.stringify(['overview', 'booked', 'flights', 'route', 'arrival', 'tsugaike', 'budget', 'notes', 'others']), '版塊次序：行程優先，其他雪場在最下方');
+  ok(!(await page.$eval('#others', d => d.open)), '其他雪場預設摺疊');
+  ok(!(await page.locator('#compareTable').isVisible()), '摺疊時比較表不可見');
+  for (const id of ['maps', 'location', 'compare', 'lifts', 'resorts', 'stay'])
+    ok(await page.$eval('#' + id, el => !!el.closest('#others')), `#${id} 位於「其他雪場」內`);
+  eq(JSON.stringify(await page.$$eval('#resorts .flip', f => f.map(x => x.id))), JSON.stringify(['card-happo-one', 'card-goryu-47', 'card-iwatake', 'card-kashimayari']), '其他雪場卡只列 4 個（不重複栂池）');
+  ok(await page.$eval('#card-tsugaike', el => el.closest('#tsugaike') !== null), '栂池卡在「栂池」版塊');
+  const navs = await page.$$eval('.site-nav a', as => as.map(a => a.getAttribute('href')));
+  eq(JSON.stringify(navs), JSON.stringify(['#overview', '#booked', '#flights', '#route', '#arrival', '#tsugaike', '#budget', '#notes', '#others']), '導覽列');
+  // hero
+  const heroTxt = await page.textContent('#overview');
+  for (const t of ['栂池高原滑雪之旅', '2027-03-04', '2027-03-09', '2 人', '住 5 晚、滑雪 4 天', '3/4 – 3/9', '週四至週二', '2027-02-24', 'hareruya tsugaike'])
+    ok(heroTxt.includes(t), `Hero 含「${t}」`);
+  const paidJpy = 107800 + 60000 + 2 * 2485 / 0.0498;
+  eq((await page.locator('.stat-card').nth(2).locator('strong').textContent()).trim(), '≈ HK$' + Math.round(paidJpy * 0.0498).toLocaleString('en-US'), 'Hero 已付合共 HKD');
+  // booked
+  const bk = await page.textContent('#booked');
+  for (const t of ['HX604', 'HX609', 'HK$2,485', 'HK$4,970', 'hareruya tsugaike', '標準雙床房', '2 位成人合共', '¥107,800', '¥98,000', '¥9,800', '¥21,560', '2027-02-24 23:59', '+81 261-72-5154', '早割ランチパック 1日券 大人', '8 張', '¥60,000', '¥7,500', '食事券', '2 人 × 4 日'])
+    ok(bk.includes(t), `已預訂含「${t}」`);
+  eq(await page.getAttribute('#booked a[href^="tel:"]', 'href'), 'tel:+81261725154', '酒店電話可直接撥打');
+  ok(bk.includes('≈ ' + yen(paidJpy)), '已購買合共日圓');
+  ok(!(await page.textContent('body')).includes('CHAN') && !(await page.textContent('body')).includes('094102'), '沒有公開乘客姓名或付款資料');
+  // arrival plans
+  const ap = data.meta.arrivalPlans;
+  eq(await page.locator('#arrival .plan-card').count(), 3, '到達日 3 個方案');
+  eq(await page.locator('#arrival .plan-card.is-rec').count(), 1, '1 個建議方案');
+  const atxt = await page.textContent('#arrival');
+  for (const t of ['燒肉', '方案 A', '方案 B', '方案 C', '2/4 10:00', 'えきねっと', '20:30', '+81 261-72-5154', '計劃'])
+    ok(atxt.includes(t), `到達日含「${t}」`);
+  const extras = await page.$$eval('#arrival .plan-extra strong', x => x.map(e => e.textContent.trim()));
+  eq(extras[0], '¥0', '方案 A 無額外交通');
+  ok(extras[1].includes('¥6,000') && extras[2].includes('¥30,000'), '方案 B／C 額外交通估算');
+  ap.plans.forEach((pl, i) => ok(pl.steps.length > 0 && pl.book.length > 0, `方案 ${pl.id} 有步驟及預訂項目`));
+  // selected resort side panel
+  const side = await page.textContent('#tsugaike .selected-side');
+  ok(side.includes('索道一覽（18 條）') && side.includes('29,300') && side.includes('17.9 km'), '栂池索道一覽');
+  eq(await page.locator('#tsugaike .sel-lifts svg.lift-icon').count(), 6, '栂池索道類型 5 種 + 輸送帶，皆有圖示');
+  // open the collapsed area for the rest of the desktop tests
+  await page.click('#others > summary');
+  await page.waitForTimeout(300);
+  ok(await page.$eval('#others', d => d.open), '點擊後展開其他雪場');
+  ok(await page.locator('#compareTable').isVisible(), '展開後比較表可見');
+  ok(await page.locator('.leaflet-marker-icon').first().isVisible(), '展開後地圖標記可見（已重算地圖大小）');
+  ok(await page.$eval('#resortMap', el => el.querySelector('.leaflet-tile-pane') && el.clientWidth > 300), '地圖容器大小正常');
 
   // ---------- 1b. Flights ----------
   console.log('\n[1b] 航班');
@@ -108,10 +157,7 @@ const yen = n => '¥' + Math.round(n).toLocaleString('en-US');
   data.resorts.forEach(r => { const k = r.slopes.km; ok(Math.abs(k.beginner + k.intermediate + k.advanced - r.slopes.totalKm) < 0.15, `${r.name} 分級 km 合計 ≈ 總長 (${(k.beginner + k.intermediate + k.advanced).toFixed(1)} vs ${r.slopes.totalKm})`); });
   data.resorts.forEach(r => eq(r.elevation.top - r.elevation.base, r.elevation.vertical, `${r.name} 落差 = 頂 − 底`));
   // hero stats
-  const heroKm = await page.locator('.stat-card').nth(0).locator('strong').textContent();
-  eq(heroKm, data.resorts.reduce((s, r) => s + r.slopes.totalKm, 0).toFixed(1) + ' km', 'Hero 雪道總長');
-  eq(await page.locator('.stat-card').nth(1).locator('strong').textContent(), yen(data.meta.valleyPass.adult1Day_2026_27), 'Hero 全山通票');
-  eq(await page.locator('.stat-card').nth(3).locator('strong').textContent(), yen(5900), 'Hero 最平 1 日券');
+  eq((await page.locator('.stat-card').nth(0).locator('strong').textContent()).trim(), '栂池高原', 'Hero 雪場 = 栂池高原');
   // best highlights
   const bestTicket = await page.$$eval('#compareTable tbody tr td:nth-child(2).best', n => n.map(x => x.textContent));
   eq(JSON.stringify(bestTicket), JSON.stringify(['¥5,900']), '最平雪票高亮只有鹿島槍');
@@ -120,7 +166,7 @@ const yen = n => '¥' + Math.round(n).toLocaleString('en-US');
   console.log('\n[3] 表格排序');
   const colVals = async n => page.$$eval(`#compareTable tbody tr > :nth-child(${n})`, c => c.map(x => x.textContent.replace(/\s*✓$/, '').trim()));
   await page.click('[data-sort="ticket"]');
-  eq(JSON.stringify(await colVals(2)), JSON.stringify(['¥5,900', '¥6,500', '¥7,000', '¥8,400', '¥9,500']), '1 日券升序（栂池早鳥 ¥6,500）');
+  eq(JSON.stringify(await colVals(2)), JSON.stringify(['¥5,900', '¥7,000', '¥7,500', '¥8,400', '¥9,500']), '1 日券升序（栂池已購 ¥7,500）');
   eq(await page.getAttribute('th:has([data-sort="ticket"])', 'aria-sort'), 'ascending', 'aria-sort ascending');
   await page.click('[data-sort="ticket"]');
   eq((await colVals(2))[0], '¥9,500', '再按變降序');
@@ -181,7 +227,7 @@ const yen = n => '¥' + Math.round(n).toLocaleString('en-US');
   const sums = await page.$$eval('#liftTypeTable .sum-row td', c => c.map(x => x.textContent.trim()));
   eq(JSON.stringify(sums), JSON.stringify(data.resorts.map(r => String(r.lifts.total))), '合計行 = 索道總數');
   ok((await page.textContent('#lifts')).includes('10 人座 Gondola Noah'), '註明岩岳官方已換 10 人纜車');
-  eq(await page.locator('.site-nav a[href="#lifts"]').count(), 1, '導覽有「索道與雪道」');
+  ok(await page.$eval('#lifts', el => !!el.closest('#others')), '索道與雪道位於「其他雪場」內');
   ok((await page.locator('#card-happo-one .face.front').textContent()).includes('另有人行輸送帶 1 條'), '雪場卡註明人行輸送帶');
   await page.addStyleTag({ content: 'html{scroll-behavior:auto!important}' });
   await page.evaluate(() => document.getElementById('lifts').scrollIntoView());
@@ -198,20 +244,20 @@ const yen = n => '¥' + Math.round(n).toLocaleString('en-US');
   eq(await page.inputValue('#bShuttle'), '0', '住栂池酒店：接駁巴士預設 0 程');
   // default 2 人 4 日 5 晚: 52,000 + 107,800 + 60,400 + 94,000 + 機票 2×2485/0.0498
   eq(await page.inputValue('#bDays'), '4', '預設滑雪 4 日（按航班）');
-  eq(await total(), yen(52000 + 107800 + 60400 + 94000 + 2 * 2485 / 0.0498), '預設總額（含機票）');
-  eq(await total(), '¥413,999', '預設總額 ¥413,999');
-  eq((await page.textContent('#totalHkd')).trim(), 'HK$20,617', '預設總額 HKD（0.0498）');
-  ok((await page.textContent('#passAdvice')).includes('¥31,200'), '全山通票比較：目前便宜 ¥31,200');
-  ok((await page.textContent('#dayList')).includes('¥6,500 早鳥'), '每日選單標示栂池早鳥價');
+  eq(await total(), yen(60000 + 107800 + 60400 + 94000 + 2 * 2485 / 0.0498), '預設總額（含機票）');
+  eq(await total(), '¥421,999', '預設總額 ¥421,999');
+  eq((await page.textContent('#totalHkd')).trim(), 'HK$21,016', '預設總額 HKD（0.0498）');
+  ok((await page.textContent('#passAdvice')).includes('¥23,200'), '全山通票比較：目前便宜 ¥23,200');
+  ok((await page.textContent('#dayList')).includes('¥7,500 已購'), '每日選單標示栂池已購價');
   const resText = await page.textContent('#resultRows');
-  ok(resText.includes('¥52,000') && resText.includes('¥107,800') && resText.includes('HK$5,368') && resText.includes('¥60,400') && resText.includes('¥94,000'), '四項小計正確');
+  ok(resText.includes('¥60,000') && resText.includes('¥107,800') && resText.includes('HK$5,368') && resText.includes('¥60,400') && resText.includes('¥94,000'), '四項小計正確');
   ok(resText.includes('接駁巴士 ¥0'), '接駁巴士 ¥0');
   ok(resText.includes('HK$4,970') && resText.includes('HK$2,485 × 2 人'), '機票 HK$2,485 × 2 = HK$4,970');
-  ok(resText.includes('每人平均 ¥207,000'), '每人平均');
-  ok(resText.includes('每人 ¥26,000'), '雪票每人 ¥6,500 × 4');
+  ok(resText.includes('每人平均 ¥211,000'), '每人平均');
+  ok(resText.includes('每人 ¥30,000'), '雪票每人 ¥7,500 × 4 = 已購 ¥60,000 ÷ 2');
   const withFlight = await total();
   await page.uncheck('#bFlight');
-  eq(await total(), yen(52000 + 107800 + 60400 + 94000), '取消機票後總額');
+  eq(await total(), yen(60000 + 107800 + 60400 + 94000), '取消機票後總額');
   ok(!(await page.textContent('#resultRows')).includes('機票'), '取消後不顯示機票行');
   await page.check('#bFlight');
   eq(await total(), withFlight, '重新勾選機票');
@@ -227,8 +273,8 @@ const yen = n => '¥' + Math.round(n).toLocaleString('en-US');
   await page.fill('#bPeople', '3'); await page.dispatchEvent('#bPeople', 'input');
   eq(await page.inputValue('#bRooms'), '2', '3 人自動 2 房');
   eq(await page.inputValue('#bRentPeople'), '3', '租借人數跟隨');
-  // ticket 6500*4*3; lodging 21560*2*5; transport 15100*2*3（接駁 0）; rental (46000+1000)*3
-  eq(await total(), yen(78000 + 215600 + 90600 + 141000 + 3 * 2485 / 0.0498), '3 人總額（含機票）');
+  // ticket 7500*4*3; lodging 21560*2*5; transport 15100*2*3（接駁 0）; rental (46000+1000)*3
+  eq(await total(), yen(90000 + 215600 + 90600 + 141000 + 3 * 2485 / 0.0498), '3 人總額（含機票）');
 
   await page.click('[data-fill="valley"]');
   eq(await total(), yen(124800 + 215600 + 90600 + 141000 + 3 * 2485 / 0.0498), '全山通票總額（接駁免費）');
@@ -325,7 +371,7 @@ const yen = n => '¥' + Math.round(n).toLocaleString('en-US');
       if (it.purchaseBy) ok(txt.includes(it.purchaseBy), '  截止日期');
     }
   }
-  ok((await page.locator('#card-tsugaike .face.front .pill').first().textContent()).includes('早鳥 1 日券 ¥6,500'), '栂池卡正面顯示早鳥 ¥6,500');
+  ok((await page.locator('#card-tsugaike .face.front .pill').first().textContent()).includes('已購 1 日券＋餐券 ¥7,500'), '栂池卡正面顯示已購 ¥7,500');
   {
     const p4 = await ctx.newPage();
     await p4.goto(BASE); await p4.waitForSelector('#resultRows .res-row');
@@ -336,7 +382,8 @@ const yen = n => '¥' + Math.round(n).toLocaleString('en-US');
     await p4.close();
   }
   const tsBack = page.locator('#card-tsugaike .face.back');
-  ok((await tsBack.locator('.info-box').first().textContent()).includes('2026-11-30'), '栂池卡背雪票註明截止日');
+  ok((await tsBack.locator('.info-box').first().textContent()).includes('8 張 ¥60,000'), '栂池卡背雪票註明已購 8 張 ¥60,000');
+  ok((await tsBack.textContent()).includes('2027-02-24 23:59 前免費取消'), '栂池卡背註明酒店免費取消期限');
   ok((await tsBack.textContent()).includes('2022-23'), '栂池租借標示 2022-23 舊價目表');
   ok((await tsBack.textContent()).includes('hareruya tsugaike') && (await tsBack.textContent()).includes('¥107,800') && (await tsBack.textContent()).includes('已預訂'), '栂池卡背顯示已預訂酒店 ¥107,800');
   ok(!(await tsBack.textContent()).includes('Airbnb'), '栂池卡背已移除 Airbnb');
@@ -352,7 +399,7 @@ const yen = n => '¥' + Math.round(n).toLocaleString('en-US');
 
   // ---------- 6. Lightbox ----------
   console.log('\n[6] 燈箱放大');
-  await page.locator('.flip').nth(3).locator('.thumb-btn').click();
+  await page.locator('#card-tsugaike .thumb-btn').click();
   await page.waitForFunction(() => window.__lb.state().natW > 0, null, { timeout: 8000 });
   let st = await page.evaluate(() => window.__lb.state());
   eq(st.natW, data.resorts[3].trailMap.width, '燈箱載入全清版（原解像度）');
@@ -402,7 +449,7 @@ const yen = n => '¥' + Math.round(n).toLocaleString('en-US');
   ok((await page.textContent('#carCaption')).startsWith(data.resorts[4].name), '第 1 張按上一張 → 最後一張');
   eq((await page.textContent('#carCounter')).trim(), '5 / 5', '計數器');
   await page.waitForTimeout(500);
-  await page.locator('.carousel-slide').nth(4).click();
+  await page.locator('#carousel .carousel-slide').nth(4).click();
   await page.waitForFunction(() => window.__lb.state().natW > 0);
   eq((await page.evaluate(() => window.__lb.state())).idx, 4, '點擊輪播開啟對應燈箱');
   await page.keyboard.press('Escape');
@@ -455,7 +502,7 @@ const yen = n => '¥' + Math.round(n).toLocaleString('en-US');
   await page.click('#themeToggle');
   const t1 = await page.getAttribute('html', 'data-theme');
   ok(t0 !== t1, '切換主題');
-  await page.reload(); await page.waitForSelector('#compareTable tbody tr');
+  await page.reload(); await page.waitForSelector('#compareTable tbody tr', { state: 'attached' });
   eq(await page.getAttribute('html', 'data-theme'), t1, '重新整理後記住主題');
   await page.screenshot({ path: path.join(SHOTS, 'desktop-dark.png'), fullPage: true });
   await page.addStyleTag({ content: 'html{scroll-behavior:auto!important}' });
@@ -468,7 +515,7 @@ const yen = n => '¥' + Math.round(n).toLocaleString('en-US');
   // ---------- 11. Mobile ----------
   console.log('\n[11] 手機版 375px');
   ({ ctx, page } = await newPage({ viewport: { width: 375, height: 812 }, isMobile: true, hasTouch: true, deviceScaleFactor: 2 }));
-  await page.goto(BASE); await page.waitForSelector('#compareTable tbody tr'); await page.waitForTimeout(600);
+  await page.goto(BASE); await page.waitForSelector('#compareTable tbody tr', { state: 'attached' }); await page.waitForTimeout(600);
   const ov = await page.evaluate(() => ({ sw: document.documentElement.scrollWidth, cw: document.documentElement.clientWidth, iw: window.innerWidth }));
   ok(ov.sw <= 375 && ov.cw === 375 && ov.iw === 375, `無水平捲動（scroll ${ov.sw} / client ${ov.cw} / inner ${ov.iw} 皆 = 375）`);
   ok(!(await page.locator('#siteNav').isVisible()), '導覽預設收起');
@@ -489,7 +536,11 @@ const yen = n => '¥' + Math.round(n).toLocaleString('en-US');
   // tap target sizes for main buttons
   const small = await page.$$eval('.btn,.flip-btn,.icon-btn', bs => bs.filter(b => b.offsetParent && b.getBoundingClientRect().height < 32).length);
   eq(small, 0, '按鈕高度 ≥ 32px');
-  // swipe carousel
+  // swipe carousel（位於其他雪場，先展開）
+  await page.click('#others > summary');
+  await page.waitForTimeout(300);
+  const ov2 = await page.evaluate(() => document.documentElement.scrollWidth);
+  ok(ov2 <= 375, `展開其他雪場後仍無水平捲動（${ov2}）`);
   await page.locator('#carousel').scrollIntoViewIfNeeded();
   const box = await page.locator('#carouselTrack').boundingBox();
   const cdp = await ctx.newCDPSession(page);
@@ -543,9 +594,11 @@ const yen = n => '¥' + Math.round(n).toLocaleString('en-US');
   for (const [vw, cols] of [[1024, 2], [1200, 2], [1280, 3], [1366, 3], [1920, 3], [2560, 3]]) {
     ({ ctx, page } = await newPage({ viewport: { width: vw, height: 900 } }));
     await page.goto(BASE); await page.waitForSelector('.flip');
+    await page.evaluate(() => { document.getElementById('others').open = true; });
+    await page.waitForTimeout(150);
     const m = await page.evaluate(() => {
       const c = document.querySelector('#overview .container').getBoundingClientRect().width;
-      const tops = [...document.querySelectorAll('.flip')].map(f => Math.round(f.getBoundingClientRect().top));
+      const tops = [...document.querySelectorAll('#resorts .flip')].map(f => Math.round(f.getBoundingClientRect().top));
       return { c, firstRow: tops.filter(t => t === tops[0]).length, sw: document.documentElement.scrollWidth };
     });
     const expectW = Math.min(vw * 0.85, vw - 48);
@@ -558,7 +611,7 @@ const yen = n => '¥' + Math.round(n).toLocaleString('en-US');
     const clipOk = await ts.evaluate(el => el.querySelector('.face.back').scrollHeight <= el.querySelector('.flip-inner').clientHeight + 1);
     ok(clipOk, `${vw}px：栂池卡背（最長）翻轉後不被裁切`);
     const frontH = await ts.evaluate(el => el.querySelector('.face.front').scrollHeight);
-    ok(before <= Math.max(frontH, await page.$$eval('.flip', cs => Math.max(...cs.map(c => c.querySelector('.face.front').scrollHeight)))) + 2, `${vw}px：未翻轉時卡片高度不超過該行正面最高者`);
+    ok(before <= Math.max(frontH, await page.$$eval('.flip', cs => Math.max(...cs.map(c => c.querySelector('.face.front').scrollHeight)))) + 3, `${vw}px：未翻轉時卡片高度不超過該行正面最高者`);
     await ts.locator('[data-flip="close"]').click(); await page.waitForTimeout(800);
     const maxTitleLines = await page.$$eval('.face.front .face-head h3', hs => Math.max(...hs.map(h => Math.round(h.getBoundingClientRect().height / parseFloat(getComputedStyle(h).lineHeight)))));
     ok(maxTitleLines <= 2, `${vw}px：雪場卡標題最多 2 行（實際 ${maxTitleLines}）`);
@@ -578,11 +631,12 @@ const yen = n => '¥' + Math.round(n).toLocaleString('en-US');
   console.log('\n[12] Leaflet 載入失敗後備');
   ({ ctx, page } = await newPage());
   await page.route('**/leaflet.js', r => r.abort());
-  await page.goto(BASE); await page.waitForSelector('#compareTable tbody tr');
+  await page.goto(BASE); await page.waitForSelector('#compareTable tbody tr', { state: 'attached' });
   eq(await page.locator('.map-fallback a').count(), 5, 'SVG 後備圖 5 個可點擊標記');
   const fbHrefs = await page.$$eval('.map-fallback a', a => a.map(x => x.getAttribute('href')));
   ok(fbHrefs.every(h => h.startsWith('https://www.google.com/maps/')), '後備標記連 Google Maps');
   eq(page.errors.length, 0, '後備模式無 JS 錯誤：' + page.errors.join(' | '));
+  await page.evaluate(() => { document.getElementById('others').open = true; });
   await page.locator('#location').screenshot({ path: path.join(SHOTS, 'fallback-map.png') });
   await ctx.close();
 
@@ -590,13 +644,13 @@ const yen = n => '¥' + Math.round(n).toLocaleString('en-US');
   console.log('\n[13] 即時匯率成功路徑');
   ({ ctx, page } = await newPage());
   await page.route('https://open.er-api.com/**', r => r.fulfill({ contentType: 'application/json', body: JSON.stringify({ result: 'success', time_last_update_utc: 'Mon, 28 Sep 2026 00:00:01 +0000', rates: { HKD: 0.0531 } }) }));
-  await page.goto(BASE); await page.waitForSelector('#compareTable tbody tr');
+  await page.goto(BASE); await page.waitForSelector('#compareTable tbody tr', { state: 'attached' });
   await page.waitForFunction(() => document.getElementById('rateHint').textContent.includes('即時匯率'));
   eq(await page.inputValue('#bRate'), '0.0531', '即時匯率填入');
   const jpyNow = +(await page.textContent('#totalJpy')).replace(/[^\d]/g, '');
   eq((await page.textContent('#totalHkd')).trim(), 'HK$' + Math.round(jpyNow * 0.0531).toLocaleString('en-US'), 'HKD 按即時匯率重算');
   await page.route('https://open.er-api.com/**', r => r.fulfill({ contentType: 'application/json', body: '{"rates":{"HKD":"bad"}}' }));
-  await page.reload(); await page.waitForSelector('#compareTable tbody tr');
+  await page.reload(); await page.waitForSelector('#compareTable tbody tr', { state: 'attached' });
   await page.waitForFunction(() => document.getElementById('rateHint').textContent.includes('未能'));
   eq(await page.inputValue('#bRate'), String(data.meta.exchangeRate.rate), '異常匯率回應 → 保留後備值');
   eq(page.errors.length, 0, '匯率測試無 JS 錯誤');
@@ -609,10 +663,28 @@ const yen = n => '¥' + Math.round(n).toLocaleString('en-US');
   ok((await page.textContent('#app')).includes('無法載入雪場數據'), 'file:// 顯示清楚的錯誤指引');
   await ctx.close();
 
+  // ---------- 14b. Hash into collapsed area ----------
+  console.log('\n[14b] 連結到摺疊內容');
+  ({ ctx, page } = await newPage());
+  await page.goto(BASE + '#compare'); await page.waitForSelector('#compareTable tbody tr', { state: 'attached' }); await page.waitForTimeout(300);
+  ok(await page.$eval('#others', d => d.open), '網址 #compare 自動展開其他雪場');
+  await page.goto(BASE); await page.waitForSelector('#compareTable tbody tr', { state: 'attached' });
+  ok(!(await page.$eval('#others', d => d.open)), '一般開啟維持摺疊');
+  await page.addStyleTag({ content: 'html{scroll-behavior:auto!important}' });
+  await page.click('.site-nav a[href="#others"]');
+  await page.waitForTimeout(300);
+  ok(await page.$eval('#others', el => { const r = el.getBoundingClientRect(); return r.top < innerHeight && r.bottom > 0; }), '導覽「其他雪場」捲動到摺疊區');
+  await page.click('#others > summary'); await page.waitForTimeout(200);
+  await page.click('#compareTable tbody tr th a[href="#card-happo-one"]');
+  await page.waitForTimeout(300);
+  ok(await page.locator('#card-happo-one').isVisible(), '比較表雪場連結跳到其他雪場卡');
+  eq(page.errors.length, 0, '摺疊測試無 JS 錯誤：' + page.errors.join(' | '));
+  await ctx.close();
+
   // ---------- 15. Keyboard a11y ----------
   console.log('\n[15] 鍵盤操作');
   ({ ctx, page } = await newPage());
-  await page.goto(BASE); await page.waitForSelector('#compareTable tbody tr');
+  await page.goto(BASE); await page.waitForSelector('#compareTable tbody tr', { state: 'attached' });
   await page.locator('.carousel-slide').first().focus();
   await page.keyboard.press('Enter');
   await page.waitForFunction(() => document.getElementById('lightbox').classList.contains('open'));

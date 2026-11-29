@@ -338,6 +338,41 @@ th[aria-sort="ascending"] .arrow,th[aria-sort="descending"] .arrow{opacity:1;col
 .route-body small{display:block;font-size:var(--text-xs);color:var(--color-text-muted);line-height:1.55}
 .route-total{margin-top:.6rem;padding-top:.6rem;border-top:1px solid var(--color-divider);font-size:var(--text-sm)}
 @media(max-width:600px){.route-step{grid-template-columns:4.6rem 1.4rem 1fr;gap:.4rem}}
+.booked-grid,.plan-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:var(--space-4)}
+.bk-card{display:flex;flex-direction:column;gap:.45rem}
+.bk-head{display:flex;align-items:center;gap:.5rem;margin-bottom:.2rem}
+.bk-head h3{font-size:var(--text-lg);flex:1}
+.bk-icon{font-size:1.4rem}
+.bk-row{display:grid;grid-template-columns:7.5rem 1fr;gap:.6rem;padding:.35rem 0;border-bottom:1px dashed var(--color-divider);font-size:var(--text-sm)}
+.bk-row span{color:var(--color-text-muted)}
+.bk-row strong{font-variant-numeric:tabular-nums}
+.bk-total{margin-top:var(--space-4);font-size:var(--text-base)}
+.bk-card .alert{margin-top:.3rem}
+.arrival-common{margin-bottom:var(--space-4)}
+.arrival-common h3{font-size:var(--text-lg)}
+.plan-card{display:flex;flex-direction:column;gap:.5rem}
+.plan-card h3{font-size:var(--text-lg)}
+.plan-card.is-rec{border:2px solid var(--color-primary)}
+.plan-meal{font-weight:700}
+.plan-extra{font-size:var(--text-sm)}
+.selected-grid{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:var(--space-5);align-items:start}
+.resort-grid.single{grid-template-columns:minmax(0,1fr)}
+.selected-side{display:flex;flex-direction:column;gap:.6rem}
+.selected-side h3{font-size:var(--text-lg);margin-top:.3rem}
+.sel-lifts{list-style:none;display:grid;gap:.2rem}
+.sel-lifts li{display:flex;align-items:center;gap:.6rem;font-size:var(--text-sm)}
+.sel-lifts li span{flex:1}
+.hero-map .carousel-slide{width:100%}
+.others{border-top:1px solid var(--color-divider)}
+.others > summary{list-style:none;cursor:pointer;padding:var(--space-8) 0;background:var(--color-surface-2)}
+.others > summary::-webkit-details-marker{display:none}
+.others-summary{display:flex;align-items:center;justify-content:space-between;gap:1rem}
+.others-summary strong{display:block;font-family:var(--font-display);font-size:var(--text-xl)}
+.others-summary small{display:block;color:var(--color-text-muted);font-size:var(--text-sm);margin-top:.3rem}
+.others-toggle{flex:none;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:var(--color-primary-highlight);color:var(--color-primary)}
+.others-toggle::before{content:"展開";font-size:var(--text-xs);font-weight:700}
+.others[open] .others-toggle::before{content:"收起"}
+@media(max-width:960px){.selected-grid{grid-template-columns:minmax(0,1fr)}}
 .f-bag{margin-top:.75rem;padding-top:.6rem;border-top:1px dashed var(--color-divider);font-size:var(--text-sm);color:var(--color-text-muted)}
 .f-price{font-size:var(--text-xl);font-weight:700;color:var(--color-primary);font-variant-numeric:tabular-nums}
 .flight-extra{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:var(--space-4);margin-top:var(--space-4)}
@@ -423,15 +458,14 @@ footer p+p{margin-top:.3rem}
     </a>
     <nav class="site-nav" id="siteNav" aria-label="頁面導覽">
       <a href="#overview">總覽</a>
+      <a href="#booked">已預訂</a>
       <a href="#flights">航班</a>
-      <a href="#route">栂池交通</a>
-      <a href="#location">雪場位置</a>
-      <a href="#compare">比較表</a>
-      <a href="#lifts">索道與雪道</a>
-      <a href="#resorts">雪場詳情</a>
-      <a href="#budget">預算試算</a>
-      <a href="#stay">住宿</a>
+      <a href="#route">交通</a>
+      <a href="#arrival">到達日</a>
+      <a href="#tsugaike">栂池</a>
+      <a href="#budget">預算</a>
       <a href="#notes">注意事項</a>
+      <a href="#others">其他雪場</a>
     </nav>
     <div class="header-actions">
       <button class="icon-btn nav-toggle" id="navToggle" type="button" aria-label="開啟導覽選單" aria-expanded="false" aria-controls="siteNav">
@@ -548,19 +582,29 @@ function render(data){
   // 地圖次序：由北至南
   const byNorth = [...R].sort((a, b) => b.location.lat - a.location.lat);
   const app = $('#app');
+  const selId = meta.selectedResort;
   app.innerHTML = [
     heroHTML(R, meta),
+    bookedHTML(R, meta),
     flightsHTML(meta),
     routeHTML(meta),
+    arrivalHTML(meta),
+    selectedHTML(R, meta),
+    budgetHTML(R, meta),
+    notesHTML(meta),
+    // 其他雪場：比較用資料，摺疊於最下方
+    `<details class="others" id="others"><summary><span class="container others-summary">
+      <span><strong>其他雪場資料（比較用）</strong><small>已決定栂池高原；以下 5 個雪場的地圖、位置、比較表、索道及住宿資料保留作參考</small></span>
+      <span class="others-toggle" aria-hidden="true"></span></span></summary>`,
+    mapsHTML(R),
     locationHTML(byNorth),
     compareHTML(),
     liftsHTML(R, meta),
-    resortsHTML(R, meta),
-    budgetHTML(R, meta),
+    resortsHTML(R, meta, r => r.id !== selId),
     stayHTML(R),
-    notesHTML(meta)
+    `</details>`
   ].join('');
-  $('#footer').innerHTML = `<p>資料整理：${esc(meta.compiled)} · 雪票為 2025-26 季大人 1 日券 · 估算數字已標示「估算」。</p>
+  $('#footer').innerHTML = `<p>資料整理：${esc(meta.compiled)} · 已購項目按收據；其他雪場雪票為 2025-26 季大人 1 日券 · 估算數字已標示「估算」。</p>
     <p>來源：skiresort、各雪場官網、Hakuba Valley 官方、Alpico · 地圖 © OpenStreetMap contributors · 本站僅供參考，出發前請以官方公佈為準。</p>`;
 
   initCarousel(R);
@@ -571,40 +615,90 @@ function render(data){
   initBudget(R, meta);
   initLightboxTriggers(R);
   initScrollSpy();
+  initOthers();
+}
+
+// 「其他雪場」摺疊：打開時重算地圖大小；連結指向摺疊內容時自動打開
+function initOthers(){
+  const det = document.getElementById('others');
+  if (!det) return;
+  det.addEventListener('toggle', () => {
+    const m = window.__resortMap;
+    if (det.open && m) { m.map.invalidateSize(); m.map.fitBounds(m.bounds, { padding: [36, 36] }); }
+  });
+  const openFor = id => {
+    const t = id && document.getElementById(id);
+    if (t && t !== det && det.contains(t) && !det.open) det.open = true;
+  };
+  document.addEventListener('click', e => {
+    const a = e.target.closest('a[href^="#"]');
+    if (a) openFor(decodeURIComponent(a.getAttribute('href').slice(1)));
+  });
+  window.addEventListener('hashchange', () => openFor(decodeURIComponent(location.hash.slice(1))));
+  openFor(decodeURIComponent(location.hash.slice(1)));
 }
 
 /* ----- HERO ----- */
+function tripTotals(R, meta){
+  const sel = R.find(r => r.id === meta.selectedResort);
+  const rate = meta.exchangeRate.rate, people = (meta.trip && meta.trip.people) || 2;
+  const hotel = sel && sel.lodging.selected ? sel.lodging.selected.totalJPY || 0 : 0;
+  const tickets = sel && sel.ticket.purchased ? sel.ticket.purchased.totalJPY : 0;
+  const flightHkd = meta.flights ? meta.flights.priceHKD * people : 0;
+  const jpy = hotel + tickets + flightHkd / rate;
+  return { sel, rate, people, hotel, tickets, flightHkd, jpy, hkdTotal: jpy * rate };
+}
 function heroHTML(R, meta){
-  const totalKm = R.reduce((s, r) => s + (r.slopes.totalKm || 0), 0);
-  const maxScore = Math.max(...R.map(r => r.beginnerScore));
-  const bestBeg = R.filter(r => r.beginnerScore === maxScore).map(r => r.name).join('、');
-  const cheapest = R.reduce((a, b) => a.ticket.adult1Day <= b.ticket.adult1Day ? a : b);
-  const vp = meta.valleyPass;
+  const t = tripTotals(R, meta), sel = t.sel, trip = meta.trip || {};
+  if (!sel) return '';
+  const idx = R.indexOf(sel);
+  const h = sel.lodging.selected || {};
   return `
 <section class="hero" id="overview">
   <div class="container hero-grid">
     <div>
-      <span class="eyebrow">HAKUBA VALLEY · 2026-27 雪季準備</span>
-      <h1>白馬 5 大雪場比較</h1>
-      <p class="hero-body">一次比較八方尾根、五竜 &amp; 47、岩岳、栂池、鹿島槍的索道、雪道、雪票、交通與住宿，並按人數日數試算滑雪預算（JPY / HKD）。</p>
+      <span class="eyebrow">HAKUBA VALLEY · 2026-27 · 已決定雪場</span>
+      <h1>${esc(trip.title || sel.name)}</h1>
+      <p class="hero-body">${esc(trip.start)} 至 ${esc(trip.end)} · ${t.people} 人 · 住 ${trip.nights} 晚、滑雪 ${trip.skiDays} 天（${esc(trip.skiDates)}）。機票、酒店及雪票已購買，以下按行程次序排列；其他雪場的比較資料摺疊於最下方。</p>
       <div class="stats">
-        <div class="stat-card"><span>雪道總長（5 場合計）</span><strong>${totalKm.toFixed(1)} km</strong><small>${R.length} 個雪場</small></div>
-        <div class="stat-card"><span>全山通票 1 日</span><strong>${yen(vp.adult1Day_2026_27)}</strong><small>2026-27 季 · 10 場通用</small></div>
-        <div class="stat-card"><span>最適合初學</span><strong>${esc(bestBeg)}</strong><small>初學友善度 ${'★'.repeat(maxScore)}</small></div>
-        <div class="stat-card"><span>最平 1 日券</span><strong>${yen(cheapest.ticket.adult1Day)}</strong><small>${esc(cheapest.name)} · 2025-26 季</small></div>
+        <div class="stat-card"><span>雪場</span><strong>${esc(sel.name)}</strong><small>初學 ${'★'.repeat(sel.beginnerScore)} · 雪道 ${sel.slopes.totalKm} km</small></div>
+        <div class="stat-card"><span>日期（2027）</span><strong>3/4 – 3/9</strong><small>週四至週二 · ${trip.nights} 晚 · 滑雪 ${trip.skiDays} 天</small></div>
+        <div class="stat-card"><span>已購買／已預訂（${t.people} 人）</span><strong>≈ ${hkd(t.jpy, t.rate)}</strong><small>機票、酒店、雪票合共 ≈ ${yen(t.jpy)}</small></div>
+        <div class="stat-card"><span>酒店免費取消至</span><strong>2027-02-24</strong><small>23:59 日本時間，之後須付全額</small></div>
       </div>
       <div class="card hero-aside">
-        <h2>選場邏輯</h2>
+        <h2>行程重點</h2>
         <ul class="note-list">
-          <li>初學為主 → <strong>栂池</strong>（最闊初級坡）或 <strong>鹿島槍</strong>（初中級 85%、雪票最平）</li>
-          <li>中級、想避人潮 → <strong>岩岳</strong></li>
-          <li>中高級、想滑最多雪道 → <strong>八方尾根</strong>（52 km、落差 1,071 m）</li>
-          <li>想夜滑 → <strong>五竜 &amp; 47</strong>（とおみ區）</li>
-          <li>每天轉場才值得買全山通票，可用下方預算試算比較</li>
+          <li><strong>3/4</strong> 08:10 香港 T2 出發 → 13:20 成田 → 東京吃燒肉 → 晚上入住 ${esc(h.name || '酒店')}</li>
+          <li><strong>3/5–3/8</strong> 栂池滑雪 4 天：已購早割 1 日券＋餐券，酒店步行到雪場</li>
+          <li><strong>3/9</strong> 約 07:30 由栂池出發 → 15:20 成田起飛 → 19:55 抵港</li>
+          <li>待辦：2/4 10:00 訂新幹線指定席；巴士時刻表公佈後預約；當地租借雪板</li>
         </ul>
       </div>
     </div>
     <div>
+      <div class="carousel-label">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polygon points="3 11 22 2 13 21 11 13 3 11"/></svg>
+        ${esc(sel.name)}雪場地圖 · 點擊放大看全清版
+      </div>
+      <div class="carousel hero-map">
+        <button class="carousel-slide" type="button" data-lightbox="${idx}" aria-label="放大 ${esc(sel.name)} 雪場地圖">
+          <img src="${esc(sel.trailMap.thumb)}" alt="${esc(sel.name)} 雪場地圖" width="${sel.trailMap.width}" height="${sel.trailMap.height}">
+          <span class="zoom-hint">🔍 放大</span></button>
+        <div class="carousel-footer"><p class="carousel-caption">${esc(sel.name)} · ${esc(sel.nameEn)}</p></div>
+      </div>
+    </div>
+  </div>
+</section>`;
+}
+
+/* ----- MAPS (all resorts, collapsed area) ----- */
+function mapsHTML(R){
+  return `
+<section class="section" id="maps">
+  <div class="container">
+    <div class="section-head"><h2>5 個雪場地圖</h2><p>左右切換，點擊放大看全清版。</p></div>
+    <div class="maps-wrap">
       <div class="carousel-label">
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polygon points="3 11 22 2 13 21 11 13 3 11"/></svg>
         雪場地圖 · 點擊放大看全清版
@@ -623,6 +717,100 @@ function heroHTML(R, meta){
           <span class="carousel-counter" id="carCounter"></span>
         </div>
       </div>
+    </div>
+  </div>
+</section>`;
+}
+
+/* ----- BOOKED / PURCHASED ----- */
+function bookedHTML(R, meta){
+  const t = tripTotals(R, meta), sel = t.sel;
+  if (!sel) return '';
+  const f = meta.flights, h = sel.lodging.selected, tk = sel.ticket.purchased;
+  const row = (k, v) => `<div class="bk-row"><span>${k}</span><strong>${v}</strong></div>`;
+  return `
+<section class="section" id="booked">
+  <div class="container">
+    <div class="section-head"><h2>已購買／已預訂 ${tagOk}</h2><p>按收據整理（${t.people} 人）；個人資料（姓名、付款資料）不會公開。</p></div>
+    <div class="booked-grid">
+      ${f ? `<article class="card bk-card">
+        <div class="bk-head"><span class="bk-icon" aria-hidden="true">✈️</span><h3>機票</h3><span class="pill">${esc(f.fareClass || '')}</span></div>
+        ${row('去程', `${esc(f.outbound.flight)} · 3/4 ${esc(f.outbound.dep)} 香港 T2 → ${esc(f.outbound.arr)} 成田`)}
+        ${row('回程', `${esc(f.return.flight)} · 3/9 ${esc(f.return.dep)} 成田 → ${esc(f.return.arr)} 香港`)}
+        ${row('每位成人來回', `HK$${fmtInt(f.priceHKD)}`)}
+        ${row(`${t.people} 人合共`, `HK$${fmtInt(t.flightHkd)}（≈ ${yen(t.flightHkd / t.rate)}）`)}
+        <p class="hint">${esc(f.priceNote || '')}</p>
+      </article>` : ''}
+      ${h ? `<article class="card bk-card">
+        <div class="bk-head"><span class="bk-icon" aria-hidden="true">🏨</span><h3>住宿</h3><span class="pill">${esc(h.room || '')}</span></div>
+        ${row('酒店', esc(h.name))}
+        ${row('日期', `${esc(h.checkIn)} 至 ${esc(h.checkOut)}（${h.nights} 晚）`)}
+        ${row('入住／退房', `${esc(h.checkInTime)}／${esc(h.checkOutTime)}`)}
+        ${row(`${h.guests || t.people} 位成人合共`, `${yen(h.totalJPY)}（≈ ${hkd(h.totalJPY, t.rate)}）`)}
+        <p class="hint">房價 ${yen(h.subtotalJPY)} ＋ 稅 ${yen(h.taxJPY)} · 每晚 ${yen(h.perNightJPY)}</p>
+        <p class="alert">免費取消至 <strong>${esc(h.freeCancelUntil)}</strong>；之後取消或未入住須付全額 ${yen(h.totalJPY)}。</p>
+        <div class="link-row">${h.phone ? `<a class="btn btn-ghost" href="tel:${esc(h.phone.replace(/[^+\d]/g, ''))}">📞 ${esc(h.phone)}</a>` : ''}${extLink(h.googleMapsUrl, 'Google Maps')}</div>
+      </article>` : ''}
+      ${tk ? `<article class="card bk-card">
+        <div class="bk-head"><span class="bk-icon" aria-hidden="true">🎿</span><h3>雪票＋餐券</h3><span class="pill">${tk.qty} 張</span></div>
+        ${row('產品', esc(tk.product))}
+        ${row('包括', esc(tk.includes.join('＋')))}
+        ${row('數量', `${tk.qty} 張（${esc(tk.coverage)}）`)}
+        ${row('合共', `${yen(tk.totalJPY)}（≈ ${hkd(tk.totalJPY, t.rate)}）`)}
+        <p class="hint">每張 ${yen(tk.perTicketJPY)}（1 日券＋餐券）</p>
+      </article>` : ''}
+    </div>
+    <p class="bk-total">已購買／已預訂合共：<strong>≈ ${yen(t.jpy)}</strong>（≈ ${hkd(t.jpy, t.rate)}）· 機票以港幣實價計，日圓按 1 JPY = ${t.rate} HKD 換算</p>
+  </div>
+</section>`;
+}
+
+/* ----- ARRIVAL DAY PLANS ----- */
+function arrivalHTML(meta){
+  const a = meta.arrivalPlans;
+  if (!a) return '';
+  const rate = meta.exchangeRate.rate;
+  const steps = list => `<ol class="route-steps">${list.map(st => `<li class="route-step"><span class="route-time">${esc(st.time)}</span><span class="route-icon" aria-hidden="true">•</span><span class="route-body"><small>${esc(st.text)}</small></span></li>`).join('')}</ol>`;
+  return `
+<section class="section" id="arrival">
+  <div class="container">
+    <div class="section-head"><h2>${esc(a.title)} <span class="tag-est">計劃</span></h2><p>${esc(a.date)} · 先在東京吃燒肉，再入栂池。三個方案按吃飯時間由短至長排列，時間會隨航班及用餐浮動。</p></div>
+    <article class="card arrival-common"><h3>共同部分</h3>${steps(a.common)}</article>
+    <div class="plan-grid">${a.plans.map(p => `<article class="card plan-card${p.recommended ? ' is-rec' : ''}" data-plan="${esc(p.id)}">
+      <div class="bk-head"><h3>${esc(p.name)}</h3>${p.recommended ? '<span class="pill">建議</span>' : ''}</div>
+      <p class="plan-meal">🥩 燒肉 ${esc(p.yakiniku)}</p>
+      ${steps(p.steps)}
+      <div class="info-box"><div class="label">要預先訂</div><ul class="plain-list">${p.book.map(b => `<li>${esc(b)}</li>`).join('')}</ul></div>
+      <p class="plan-extra">額外交通：<strong>${p.extraJPY ? '≈ ' + yen(p.extraJPY) + '（≈ ' + hkd(p.extraJPY, rate) + '）' : '¥0'}</strong>${p.extraNote ? ` <span class="hint">${esc(p.extraNote)}</span>` : ''}</p>
+      <p class="hint">風險：${esc(p.risk)}</p>
+    </article>`).join('')}</div>
+    <ul class="plain-list table-notes">${a.tips.map(x => `<li>${esc(x)}</li>`).join('')}</ul>
+  </div>
+</section>`;
+}
+
+/* ----- SELECTED RESORT ----- */
+function selectedHTML(R, meta){
+  const sel = R.find(r => r.id === meta.selectedResort);
+  if (!sel) return '';
+  const idx = R.indexOf(sel), l = sel.lifts;
+  const types = (meta.liftTypes || []).filter(t => (l.types || {})[t.key]);
+  return `
+<section class="section" id="tsugaike">
+  <div class="container">
+    <div class="section-head"><h2>${esc(sel.name)}</h2><p>已決定的雪場。卡片正面看索道與雪道；按「雪票・交通・住宿」翻到背面看已購買價格與連結。</p></div>
+    <div class="selected-grid">
+      <div class="resort-grid single">${cardHTML(sel, idx, meta)}</div>
+      <aside class="card selected-side">
+        <h3>索道一覽（${l.total} 條）</h3>
+        <ul class="sel-lifts">${types.map(t => `<li>${liftIcon(t)}<span>${esc(t.label)}</span><strong>× ${l.types[t.key]}</strong></li>`).join('')}
+          ${l.peopleMover ? `<li>${liftIcon('pm')}<span>人行輸送帶</span><strong>× ${l.peopleMover}</strong></li>` : ''}</ul>
+        <p class="hint">總運力 ${fmtInt(l.capacityPerHour)} 人／時 · 索道總長 ${l.totalLengthKm} km · 主力：${esc(l.mainLift.name)}（${fmtInt(l.mainLift.lengthM)} m）</p>
+        <h3>位置</h3>
+        <p>${esc(sel.location.address)}</p>
+        <p class="hint">${esc(sel.lodging.distanceToLift)}</p>
+        <div class="link-row">${extLink(sel.location.googleMapsUrl, '雪場 Google Maps', 'btn')}${extLink(sel.officialUrl, '官網')}${extLink(sel.ticket.url, '雪票官網')}</div>
+      </aside>
     </div>
   </div>
 </section>`;
@@ -756,7 +944,7 @@ function compareHTML(){
       </table>
     </div>
     <div class="ratio-legend"><span class="b">初級</span><span class="m">中級</span><span class="a">高級</span></div>
-    <p class="table-hint">手機可左右滑動表格。雪票為 2025-26 季大人 1 日券窗口價，<strong>栂池除外：採用已核實的 2026-27 早鳥價 ¥6,500</strong>（須於 2026-11-30 前購買、不可取消）；索道數與總運力以 skiresort 為準，詳見下方「索道與雪道長度」。</p>
+    <p class="table-hint">手機可左右滑動表格。雪票為 2025-26 季大人 1 日券窗口價，<strong>栂池除外：採用已購買的早割 1 日券＋餐券每張 ¥7,500</strong>；索道數與總運力以 skiresort 為準，詳見下方「索道與雪道長度」。</p>
   </div>
 </section>`;
 }
@@ -880,12 +1068,12 @@ function liftsHTML(R, meta){
 }
 
 /* ----- RESORT CARDS ----- */
-function resortsHTML(R, meta){
+function resortsHTML(R, meta, keep = () => true){
   return `
 <section class="section" id="resorts">
   <div class="container">
-    <div class="section-head"><h2>雪場詳情</h2><p>正面看索道與雪道數據；按「雪票・交通・住宿」翻到背面查看價格與連結。</p></div>
-    <div class="resort-grid">${R.map((r, i) => cardHTML(r, i, meta)).join('')}</div>
+    <div class="section-head"><h2>其他雪場詳情</h2><p>正面看索道與雪道數據；按「雪票・交通・住宿」翻到背面查看價格與連結。</p></div>
+    <div class="resort-grid">${R.map((r, i) => keep(r) ? cardHTML(r, i, meta) : '').join('')}</div>
   </div>
 </section>`;
 }
@@ -904,7 +1092,7 @@ function cardHTML(r, i, meta){
         <button class="flip-btn" type="button" data-flip="open" aria-controls="card-${esc(r.id)}">雪票・交通・住宿 →</button>
       </div>
       <div class="pill-row">
-        <span class="pill">${r.ticket.priceType === 'early-bird' ? '早鳥 1 日券' : '1 日券'} ${yen(r.ticket.adult1Day)}</span>
+        <span class="pill">${r.ticket.priceType === 'purchased' ? '已購 1 日券＋餐券' : r.ticket.priceType === 'early-bird' ? '早鳥 1 日券' : '1 日券'} ${yen(r.ticket.adult1Day)}</span>
         <span class="pill">白馬站 ${orDash(r.access.fromHakubaStationMin, v => v + ' 分')}</span>
         <span class="pill">初學 <span class="stars">${'★'.repeat(r.beginnerScore)}</span></span>
       </div>
@@ -1028,7 +1216,7 @@ function budgetHTML(R, meta){
             ${R.map(r => `<button type="button" data-fill="${esc(r.id)}">全部 ${esc(r.name)}</button>`).join('')}
           </div>
           <div class="day-list" id="dayList"></div>
-          <p class="hint">全山通票以 2025-26 季 ${yen(vp.adult1Day_2025_26)} 計；2026-27 季已公佈為 ${yen(vp.adult1Day_2026_27)}。${R.filter(r => r.ticket.priceType === 'early-bird').map(r => `${esc(r.name)}按早鳥價 ${yen(r.ticket.adult1Day)} 計（截止購買 ${esc(r.ticket.purchaseBy)}，不可取消）。`).join('')}</p>
+          <p class="hint">全山通票以 2025-26 季 ${yen(vp.adult1Day_2025_26)} 計；2026-27 季已公佈為 ${yen(vp.adult1Day_2026_27)}。${R.filter(r => r.ticket.priceType === 'purchased').map(r => `${esc(r.name)}按已購買的早割 1 日券＋餐券每張 ${yen(r.ticket.adult1Day)} 計。`).join('')}</p>
         </fieldset>
         <fieldset>
           <legend>住宿</legend>
@@ -1123,7 +1311,7 @@ function initBudget(R, meta){
     const days = clampInt(el('bDays'), 1, 14, 4);
     while (dayChoices.length < days) dayChoices.push(dayChoices.length ? dayChoices[dayChoices.length - 1] : defaultResort);
     const opts = id => `<option value="valley"${id === 'valley' ? ' selected' : ''}>全山通票（${yen(VALLEY)}）</option>` +
-      R.map(r => `<option value="${esc(r.id)}"${r.id === id ? ' selected' : ''}>${esc(r.name)}（${yen(r.ticket.adult1Day)}${r.ticket.priceType === 'early-bird' ? ' 早鳥' : ''}）</option>`).join('');
+      R.map(r => `<option value="${esc(r.id)}"${r.id === id ? ' selected' : ''}>${esc(r.name)}（${yen(r.ticket.adult1Day)}${r.ticket.priceType === 'purchased' ? ' 已購' : r.ticket.priceType === 'early-bird' ? ' 早鳥' : ''}）</option>`).join('');
     el('dayList').innerHTML = Array.from({ length: days }, (_, i) =>
       `<div class="day-row"><span>Day ${i + 1}</span><select data-day="${i}" aria-label="Day ${i + 1} 雪票">${opts(dayChoices[i])}</select></div>`).join('');
   };
@@ -1359,7 +1547,7 @@ function initLocationMap(list){
       m.openPopup();
     }));
     window.addEventListener('resize', () => map.invalidateSize());
-    window.__resortMap = { map, markers };
+    window.__resortMap = { map, markers, bounds };
     return;
   }
 
