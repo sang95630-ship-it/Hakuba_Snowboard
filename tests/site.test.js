@@ -24,6 +24,8 @@ const yen = n => '¥' + Math.round(n).toLocaleString('en-US');
 
   async function newPage(opts = {}) {
     const ctx = await browser.newContext({ viewport: { width: 1366, height: 900 }, ...opts });
+    // 預設攔截即時匯率 API，令測試結果固定使用後備匯率 0.0498（個別測試可用 page.route 覆寫）
+    await ctx.route('https://open.er-api.com/**', r => r.abort());
     const page = await ctx.newPage();
     page.errors = [];
     page.on('pageerror', e => page.errors.push('pageerror: ' + e.message));
@@ -150,15 +152,21 @@ const yen = n => '¥' + Math.round(n).toLocaleString('en-US');
   ok(icons.includes('🚕') && icons.includes('🍖'), '去程的士及燒肉圖示');
   ok(rtxt.includes('¥3,800') && rtxt.includes('估算'), '長野→栂池 ¥3,800 標示估算');
   eq(await page.locator('#route .link-row a').count(), rp.sources.length, '路線來源連結');
-  const dg = page.locator('#route figure.route-diagram img');
-  eq(await dg.count(), 1, '交通版塊有路線參考圖');
-  eq(await dg.getAttribute('src'), 'assets/route/narita-hakuba-fastest.webp', '參考圖為 WebP');
-  ok((await dg.getAttribute('alt')).includes('4 小時 30 分'), '參考圖有替代文字');
-  await dg.scrollIntoViewIfNeeded();
-  await page.waitForFunction(() => { const i = document.querySelector('#route figure.route-diagram img'); return i && i.complete && i.naturalWidth > 0; }, null, { timeout: 5000 }).catch(() => {});
-  ok(await dg.evaluate(el => el.complete && el.naturalWidth === 2322), '參考圖成功載入');
-  ok(await dg.evaluate(el => el.getBoundingClientRect().width <= document.documentElement.clientWidth), '參考圖不超出畫面闊度');
-  ok((await page.textContent('#route figure.route-diagram figcaption')).includes('¥10,280'), '參考圖說明註明新幹線以 ¥10,280 計');
+  const dgs = page.locator('#route figure.route-diagram img');
+  eq(await dgs.count(), 2, '交通版塊有 2 張參考圖');
+  eq(JSON.stringify(await dgs.evaluateAll(x => x.map(e => e.getAttribute('src')))), JSON.stringify(['assets/route/narita-hakuba-fastest.webp', 'assets/route/tokyo-hakuba-5-ways.webp']), '參考圖為 WebP');
+  for (let k = 0; k < 2; k++) {
+    const dg = dgs.nth(k);
+    await dg.scrollIntoViewIfNeeded();
+    await page.waitForFunction(n => { const i = document.querySelectorAll('#route figure.route-diagram img')[n]; return i && i.complete && i.naturalWidth > 0; }, k, { timeout: 5000 }).catch(() => {});
+    ok(await dg.evaluate(el => el.complete && el.naturalWidth === +el.getAttribute('width')), `參考圖 ${k + 1} 成功載入`);
+    ok(await dg.evaluate(el => el.getBoundingClientRect().right <= document.documentElement.clientWidth), `參考圖 ${k + 1} 不超出畫面闊度`);
+  }
+  ok((await dgs.nth(0).getAttribute('alt')).includes('4 小時 30 分'), '參考圖 1 有替代文字');
+  ok((await dgs.nth(1).getAttribute('alt')).includes('5 種走法'), '參考圖 2 有替代文字');
+  const dgCaps = await page.$$eval('#route figure.route-diagram figcaption', x => x.map(e => e.textContent));
+  ok(dgCaps[0].includes('¥10,280'), '參考圖說明註明新幹線以 ¥10,280 計');
+  ok(dgCaps[1].includes('④') && dgCaps[1].includes('HK$628'), '5 種走法說明指出本行程採用 ④ 及 KKday 實價');
   ok(await page.$$eval('#route a[href^="http"]', as => as.every(a => a.target === '_blank' && a.rel.includes('noopener'))), '路線外部連結新分頁 + noopener');
 
   // ---------- 2. Data fidelity ----------
