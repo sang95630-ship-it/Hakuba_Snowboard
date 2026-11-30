@@ -237,6 +237,9 @@ h1{font-size:var(--text-2xl)}
 #trk .mini li.current .ck{border-color:var(--color-primary)}
 #trk .mini .t{font-variant-numeric:tabular-nums;text-align:right;font-size:.88rem}
 #trk .trk-note{margin-top:var(--space-3)}
+#trk .trk-people{display:grid;grid-template-columns:1fr 1fr;gap:.4rem;margin-bottom:var(--space-3)}
+#trk .trk-person{border:1px solid var(--color-border);background:var(--color-surface);color:var(--color-text);border-radius:12px;padding:.5rem .6rem;font:inherit;font-size:.85rem;font-weight:600;cursor:pointer;min-height:44px}
+#trk .trk-person[aria-pressed="true"]{border-color:var(--color-primary);background:var(--soft);color:var(--color-primary);box-shadow:0 0 0 1px var(--color-primary) inset}
 #trk .bp{margin-top:.8rem;padding:.75rem;border:1px solid var(--color-border);border-radius:12px;background:var(--color-surface-offset)}
 #trk .bp-head{display:flex;justify-content:space-between;align-items:center;gap:.5rem}
 #trk .bp-maps{font-size:.82rem;color:var(--color-primary);font-weight:600;min-height:32px;display:inline-flex;align-items:center}
@@ -426,6 +429,10 @@ th[aria-sort="ascending"] .arrow,th[aria-sort="descending"] .arrow{opacity:1;col
 .plan-card.is-rec{border:2px solid var(--color-primary)}
 .plan-meal{font-weight:700}
 .plan-extra{font-size:var(--text-sm)}
+.f-companion{border-style:dashed}
+.f-air{margin:-.2rem 0 .2rem}
+.arrival-companion{margin-bottom:var(--space-4);border-style:dashed}
+.arrival-companion h3{font-size:var(--text-lg)}
 .route-carousel{padding:var(--space-3);margin-bottom:var(--space-4)}
 .route-carousel .carousel{border-radius:var(--radius-lg)}
 .route-carousel .carousel-track{touch-action:pan-y}
@@ -872,6 +879,8 @@ function arrivalHTML(meta){
     <div id="arrPanelTrack" role="tabpanel" aria-labelledby="arrTabTrack" hidden><div id="trk"></div></div>` : ''}
     <div id="arrPanelPlans" role="tabpanel" aria-labelledby="arrTabPlans">
     <article class="card arrival-common"><h3>共同部分（方案 A–C）</h3>${steps(a.common)}</article>
+    ${a.companion ? `<article class="card arrival-companion" id="arrCompanion"><h3>👤 ${esc(a.companion.title)}</h3>${steps(a.companion.steps)}
+      <div class="info-box"><div class="label">同行者延誤時的最遲限制</div><ul class="plain-list">${a.companion.limits.map(x => `<li>${esc(x)}</li>`).join('')}</ul></div></article>` : ''}
     <div class="plan-grid">${a.plans.map(p => `<article class="card plan-card${p.recommended ? ' is-rec' : ''}" data-plan="${esc(p.id)}">
       <div class="bk-head"><h3>${esc(p.name)}</h3>${p.recommended ? '<span class="pill">建議</span>' : ''}</div>
       <p class="plan-meal">🥩 燒肉 ${esc(p.yakiniku)}</p>
@@ -921,20 +930,23 @@ function flightsHTML(meta){
   const f = meta.flights;
   if (!f) return '';
   const rate = meta.exchangeRate.rate;
-  const leg = (dir, x) => `<article class="card flight-card">
+  const leg = (dir, x) => `<article class="card flight-card${x.label ? ' f-companion' : ''}">
     <div class="f-head"><span class="f-dir">${dir}</span><span class="f-date">${esc(x.date)}（${esc(x.weekday)}）· ${esc(x.flight)}</span></div>
+    ${x.airline ? `<p class="hint f-air">${esc(x.airline)}</p>` : ''}
     <div class="f-route">
       <div><div class="t">${esc(x.dep)}</div><div class="p">${esc(x.from)}</div></div>
       <div class="f-mid">${esc(x.duration)}</div>
       <div class="end"><div class="t">${esc(x.arr)}</div><div class="p">${esc(x.to)}</div></div>
     </div>
-    ${x.baggage ? `<p class="f-bag"><span aria-hidden="true">🧳</span> ${esc(x.baggage.type)} ${x.baggage.pieces} 件 × ${x.baggage.kg} kg（${esc(x.baggage.basis)}）</p>` : ''}</article>`;
+    ${x.baggage ? `<p class="f-bag"><span aria-hidden="true">🧳</span> ${esc(x.baggage.type)} ${x.baggage.pieces} 件 × ${x.baggage.kg} kg（${esc(x.baggage.basis)}）</p>` : ''}
+    ${x.note ? `<p class="hint">${esc(x.note)}</p>` : ''}</article>`;
   return `
 <section class="section" id="flights">
   <div class="container">
     <div class="section-head"><h2>航班 ${f.status === 'verified' ? tagOk : ''}</h2><p>${esc(f.airline)} · 當地時間（日本比香港快 1 小時）</p></div>
     <div class="flight-grid">
       ${leg('去程', f.outbound)}
+      ${f.companion ? leg('👤 ' + esc(f.companion.label), f.companion) : ''}
       ${leg('回程', f.return)}
       <article class="card flight-card">
         <div class="f-head"><span class="f-dir">機票${f.fareClass ? `<span class="pill f-fare">${esc(f.fareClass)}</span>` : ''}</span><span class="f-date">${esc(f.priceBasis)}</span></div>
@@ -1704,14 +1716,18 @@ function initTracker(cfg){
   const mn = t => { if (!t) return null; const [h, m] = t.split(':').map(Number); return h * 60 + m; };
   const hm = n => { n = ((n % 1440) + 1440) % 1440; return pad2(Math.floor(n / 60)) + ':' + pad2(n % 60); };
   const nowHM = () => { const d = new Date(); return hm(d.getHours() * 60 + d.getMinutes()); };
-  const STEPS = cfg.steps.map(st => ({ ...st, rows: st.table ? cfg.tables[st.table] : null }));
+  const ALL = cfg.steps.map(st => ({ ...st, rows: st.table ? cfg.tables[st.table] : null }));
+  const PEOPLE = cfg.people || [{ id: 'me', label: '' }];
+  let STEPS = ALL;
+  const buildSteps = () => { STEPS = ALL.filter(st => !st.person || st.person === S.person); };
   const LAST_BUS = mn(cfg.lastBus), BUS_BUF = cfg.busBuffer, CHECKIN = mn(cfg.checkin);
-  const blank = () => ({ actual: {}, locked: {}, pick: {} });
+  const blank = () => ({ actual: {}, locked: {}, pick: {}, person: 'me' });
   let S = blank();
   try { S = Object.assign(blank(), JSON.parse(localStorage.getItem(cfg.storageKey)) || {}); } catch (e) { S = blank(); }
   const save = () => { try { localStorage.setItem(cfg.storageKey, JSON.stringify(S)); } catch (e) {} };
 
-  const byId = id => STEPS.find(s => s.id === id);
+  if (!PEOPLE.some(x => x.id === S.person)) S.person = PEOPLE[0].id;
+  const byId = id => ALL.find(s => s.id === id);
   const rawPick = st => { const d = S.pick[st.id] || st.planPick; return st.rows.find(x => x.dep === d) || null; };
   const eff = st => S.actual[st.id] || expected(st);
   const base = st => mn(eff(byId(st.from)));
@@ -1739,6 +1755,20 @@ function initTracker(cfg){
       if (!opts.length && !S.locked[st.id]) out.push(['bad', st.none || '之後已無班次。']);
       else if (r && p && r.dep !== p.dep && !S.locked[st.id]) out.push(['warn', `原定 ${r.name}（${r.dep} 開）趕不上，已自動改為 ${p.name}（${p.dep} 開）。`]);
       if (st.checkBus && p) out.push(busOk(p.arr) ? ['ok', `${p.arr} 到長野，可接 ${cfg.lastBus} 尾班巴士（到站後尚有 ${LAST_BUS - mn(p.arr)} 分鐘）`] : ['bad', `${p.arr} 到長野，趕不上 ${cfg.lastBus} 尾班巴士 → 預約長野的士直達栂池`]);
+    }
+    if (st.toMeal && !S.locked[st.id]) {
+      const p = pickOf(st), meal = byId('meal'), m = mealLatest();
+      if (p && meal && m) {
+        const arr = mn(p.arr), leave = mn(meal.plan), mins = leave - arr - 10;
+        out.push(mins >= 15 ? ['ok', `${p.arr} 到上野，可吃燒肉約 ${mins} 分鐘（${meal.plan} 離開）`]
+          : arr <= mn(m.leave) ? ['warn', `${p.arr} 到上野：沒時間吃燒肉，直接往 JR 上野新幹線（最遲 ${m.train.name} 上野 ${m.train.dep} 開）`]
+          : ['bad', `${p.arr} 才到上野：趕不上 ${cfg.lastBus} 尾班巴士 → 長野站的士直達栂池（約 ¥25,000–35,000）`]);
+      }
+    }
+    if (st.companionInfo && PEOPLE.length > 1) {
+      const other = ALL.find(x => x.toMeal && x.person && x.person !== S.person);
+      if (other) { const op = pickOf(other), who = PEOPLE.find(x => x.id === other.person);
+        if (op) out.push(['ok', `${who ? who.label.split('（')[0] : '同行者'}預計 ${S.locked[other.id] ? S.actual[other.id] : op.arr} 到京成上野（${op.name} ${op.dep} 開${S.locked[other.id] ? '，已到達' : '；按此手機記錄或計劃'}）`]); }
     }
     if (st.mealHint) { const m = mealLatest(); if (m) out.push(mn(eff(st)) <= mn(m.leave) ? ['ok', `最遲 ${m.leave} 離開餐廳（${m.train.name} 上野 ${m.train.dep} 開，仍可接尾班巴士）`] : ['bad', `已超過 ${m.leave}：趕不上 ${cfg.lastBus} 尾班巴士，改用方案 C（長野預約的士）`]); }
     if (st.kind === 'calc') { const e = mn(eff(st)); out.push(e <= CHECKIN ? ['ok', `預計 ${eff(st)} 到酒店，比 ${cfg.checkin} 入住截止早 ${CHECKIN - e} 分鐘`] : ['bad', `預計 ${eff(st)} 到酒店，超過 ${cfg.checkin} 入住截止：立即致電 ${cfg.hotelPhone}`]); }
@@ -1778,6 +1808,7 @@ function initTracker(cfg){
     L.marker(ll, { icon: L.divIcon({ className: 'bp-pin-wrap', html: '<div class="pin"><span>📍</span></div>', iconSize: [30, 30], iconAnchor: [15, 30] }) }).addTo(m);
   }
   function render(){
+    buildSteps();
     const c = currentIdx(), hotel = eff(STEPS[STEPS.length - 1]);
     const busStep = STEPS.find(s => s.table === 'alpico'), busP = busStep && pickOf(busStep);
     const lastOk = busStep && options(busStep).length > 0;
@@ -1808,7 +1839,8 @@ function initTracker(cfg){
       <span class="ck">${S.locked[st.id] ? '✓' : ''}</span>
       <span>${st.icon} ${esc(st.title)}${st.kind === 'ride' && p ? `<br><span class="small muted">${esc(p.name)} ${p.dep} 開</span>` : ''}</span>
       <span class="t">${S.locked[st.id] ? '<b>' + esc(S.actual[st.id]) + '</b><br><button type="button" class="now-btn" data-unlock="' + st.id + '">修改</button>' : '<span class="muted">預計 ' + expected(st) + '</span>'}</span></li>`; }).join('')}</ul></div>`;
-    root.innerHTML = `<div class="trk-tools"><button type="button" class="trk-tool" data-demo>載入示範（入境慢 10 分鐘）</button><button type="button" class="trk-tool" data-reset>全部重設</button></div>
+    const who = PEOPLE.length > 1 ? `<div class="trk-people" role="group" aria-label="追蹤對象">${PEOPLE.map(x => `<button type="button" class="trk-person" data-person="${esc(x.id)}" aria-pressed="${x.id === S.person}">👤 ${esc(x.label)}</button>`).join('')}</div>` : '';
+    root.innerHTML = `${who}<div class="trk-tools"><button type="button" class="trk-tool" data-demo>載入示範（入境慢 10 分鐘）</button><button type="button" class="trk-tool" data-reset>全部重設</button></div>
       ${summary}${focus}${list}<p class="hint trk-note">${esc(cfg.note)}</p>`;
     drawPointMap();
   }
@@ -1817,17 +1849,23 @@ function initTracker(cfg){
     const t = e.target.closest('button');
     if (!t || t.disabled) return;
     if (t.dataset.photo) { LB.open([{ full: t.dataset.photo, caption: t.dataset.caption, loadingText: '載入相片…', errorText: '相片載入失敗。' }], 0); return; }
+    if (t.dataset.person) { S.person = t.dataset.person; return commit(); }
     if (t.dataset.pick) { S.pick[t.dataset.pick] = t.dataset.dep; return commit(); }
     if (t.dataset.plus) { const id = t.dataset.plus; S.actual[id] = hm(mn(S.actual[id] || expected(byId(id))) + 10); return commit(); }
     if (t.dataset.now) { S.actual[t.dataset.now] = nowHM(); return commit(); }
     if (t.dataset.unlock) { delete S.locked[t.dataset.unlock]; return commit(); }
     if ('back' in t.dataset) { const c = currentIdx(); if (c > 0) delete S.locked[STEPS[c - 1].id]; return commit(); }
-    if ('reset' in t.dataset) { if (confirm('清除所有已輸入的時間？')) { S = blank(); commit(); } return; }
+    if ('reset' in t.dataset) { if (confirm('清除所有已輸入的時間？')) { const who = S.person; S = blank(); S.person = who; commit(); } return; }
     if ('demo' in t.dataset) {
-      S = blank();
-      Object.assign(S.actual, { land: '13:31', exit: '14:35', sky: '15:43', meal: '17:55' });
-      Object.assign(S.locked, { land: true, exit: true, sky: true });
-      S.pick.sky = '14:59';
+      const who = S.person; S = blank(); S.person = who;
+      if (who === 'co') {
+        Object.assign(S.actual, { co_land: '14:40', co_exit: '15:45' });
+        Object.assign(S.locked, { co_land: true, co_exit: true });
+      } else {
+        Object.assign(S.actual, { land: '13:31', exit: '14:35', sky: '15:43', meal: '17:55' });
+        Object.assign(S.locked, { land: true, exit: true, sky: true });
+        S.pick.sky = '14:59';
+      }
       return commit();
     }
   });
