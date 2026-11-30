@@ -363,7 +363,9 @@ th[aria-sort="ascending"] .arrow,th[aria-sort="descending"] .arrow{opacity:1;col
 .plan-card.is-rec{border:2px solid var(--color-primary)}
 .plan-meal{font-weight:700}
 .plan-extra{font-size:var(--text-sm)}
-.route-diagram{margin:0 0 var(--space-4);padding:var(--space-3)}
+.route-diagrams{display:grid;gap:var(--space-4);margin-bottom:var(--space-4)}
+@media (min-width:1024px){.route-diagrams{grid-template-columns:1fr 1fr;align-items:start}}
+.route-diagram{margin:0;padding:var(--space-3)}
 .route-diagram img{display:block;width:100%;height:auto;border-radius:var(--radius-md,8px)}
 .route-diagram figcaption{margin-top:.6rem}
 .selected-grid{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:var(--space-5);align-items:start}
@@ -899,10 +901,10 @@ function routeHTML(meta){
 <section class="section" id="route">
   <div class="container">
     <div class="section-head"><h2>栂池往返交通 <span class="tag-est">計劃</span></h2><p>${esc(rp.note)}</p></div>
-    ${rp.diagram ? `<figure class="card route-diagram">
-      <a href="${esc(rp.diagram.src)}" target="_blank" rel="noopener" aria-label="開新分頁檢視原圖"><img src="${esc(rp.diagram.src)}" width="${rp.diagram.width}" height="${rp.diagram.height}" alt="${esc(rp.diagram.alt)}" loading="lazy" decoding="async"></a>
-      <figcaption class="hint">${esc(rp.diagram.caption)}</figcaption>
-    </figure>` : ''}
+    ${(rp.diagrams || []).length ? `<div class="route-diagrams">${rp.diagrams.map(dg => `<figure class="card route-diagram">
+      <a href="${esc(dg.src)}" target="_blank" rel="noopener" aria-label="開新分頁檢視原圖"><img src="${esc(dg.src)}" width="${dg.width}" height="${dg.height}" alt="${esc(dg.alt)}" loading="lazy" decoding="async"></a>
+      <figcaption class="hint">${esc(dg.caption)}</figcaption>
+    </figure>`).join('')}</div>` : ''}
     <div class="route-grid">${leg('去程', rp.outbound)}${leg('回程', rp.return)}</div>
     <div class="flight-extra">
       <article class="card note-card"><h3>雪場與住宿</h3><ul class="plain-list"><li>${esc(rp.local)}</li>
