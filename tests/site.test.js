@@ -104,6 +104,8 @@ const yen = n => '¥' + Math.round(n).toLocaleString('en-US');
   ok(!atxt.includes('直達栂池（90'), '已移除不存在的長野→栂池直達巴士');
   ap.plans.forEach((pl, i) => ok(pl.steps.length > 0 && pl.book.length > 0, `方案 ${pl.id} 有步驟及預訂項目`));
 
+  const coArr = await page.textContent('#arrCompanion');
+  for (const t of ['UO848', '14:25', 'T2', '16:02', '16:43', '上野燒肉店會合', '16:40', '17:00', 'KAGAYAKI 515']) ok(coArr.includes(t), `到達日同行者路線含「${t}」`);
   // ---- 到達日分頁：方案比較 / 即時追蹤 ----
   const at = data.meta.arrivalTracker;
   eq(await page.locator('#arrival .arr-tabs [role="tab"]').count(), 2, '到達日 2 個分頁');
@@ -113,7 +115,7 @@ const yen = n => '¥' + Math.round(n).toLocaleString('en-US');
   ok(await page.isVisible('#arrPanelTrack') && !(await page.isVisible('#arrPanelPlans')), '按「即時追蹤」切換分頁');
   eq(await page.getAttribute('#arrTabTrack', 'aria-selected'), 'true', '追蹤分頁 aria-selected');
   const trk = page.locator('#trk');
-  eq(await trk.locator('.mini li').count(), at.steps.length, `追蹤 ${at.steps.length} 個步驟`);
+  eq(await trk.locator('.mini li').count(), 7, '追蹤 7 個步驟（我）');
   ok((await trk.locator('.focus .big').textContent()).includes('HX604'), '初始下一步為落地');
   eq((await page.textContent('#trkHotel')).trim(), '22:05', '初始預計到酒店 22:05');
   // 上車點：資訊、地圖、相片位
@@ -169,6 +171,32 @@ const yen = n => '¥' + Math.round(n).toLocaleString('en-US');
   await page.waitForSelector('#trk .mini li');
   eq(await page.getAttribute('#arrTabTrack', 'aria-selected'), 'true', '重新載入後保持在追蹤分頁');
   eq((await page.textContent('#trkProgress')).trim(), '6 / 7', '重新載入後保留進度 6 / 7');
+  // 我／同行者切換
+  eq(await trk.locator('.trk-person').count(), 2, '追蹤分頁有「我／同行者」切換');
+  await trk.locator('[data-person="co"]').click();
+  eq(await trk.locator('[data-person="co"]').getAttribute('aria-pressed'), 'true', '切換到同行者');
+  ok((await trk.locator('.mini').textContent()).includes('UO848') && !(await trk.locator('.mini').textContent()).includes('HX604'), '同行者步驟：UO848（不顯示 HX604）');
+  eq(await trk.locator('.mini li').count(), 7, '同行者 7 個步驟');
+  ok((await trk.locator('.mini li').nth(3).textContent()).includes('燒肉') && (await trk.locator('.mini li').nth(3).getAttribute('class')) === 'done', '燒肉起的共同步驟沿用已鎖定狀態');
+  await trk.locator('[data-unlock="meal"]').click();
+  ok((await trk.locator('.focus .big').textContent()).includes('UO848'), '同行者下一步為 UO848 落地');
+  eq(await trk.locator('.focus .bp').getAttribute('data-point'), 'sky2', '同行者上車點為空港第2ビル站');
+  await trk.locator('[data-lock="co_land"]').click();
+  await trk.locator('[data-lock="co_exit"]').click();
+  const coChip = await trk.locator('.chip').first().textContent();
+  ok(coChip.includes('16:02') && coChip.includes('16:43'), '同行者 15:30 出大堂 → 最早 16:02 Skyliner（T2）→ 16:43');
+  ok((await trk.locator('.focus').textContent()).includes('可吃燒肉約'), '同行者 Skyliner 步驟顯示可吃燒肉時間');
+  await trk.locator('[data-plus="co_exit"]').count().then(n => ok(n === 0, '已鎖定步驟沒有 +10'));
+  await trk.locator('[data-unlock="co_exit"]').click();
+  await trk.locator('[data-actual="co_exit"]').fill('16:50');
+  await trk.locator('[data-lock="co_exit"]').click();
+  ok((await trk.locator('.focus').textContent()).includes('沒時間吃燒肉'), '同行者 16:50 出大堂 → 提示沒時間吃燒肉');
+  await trk.locator('[data-unlock="co_exit"]').click();
+  await trk.locator('[data-actual="co_exit"]').fill('17:20');
+  await trk.locator('[data-lock="co_exit"]').click();
+  ok((await trk.locator('.focus').textContent()).includes('趕不上 20:30 尾班巴士'), '同行者 17:20 出大堂 → 提示趕不上尾班');
+  await trk.locator('[data-person="me"]').click();
+  ok((await trk.locator('.mini').textContent()).includes('HX604'), '切換回我');
   // 重設並回到方案比較
   page.once('dialog', dlg => dlg.accept());
   await page.click('#trk [data-reset]');
@@ -208,6 +236,12 @@ const yen = n => '¥' + Math.round(n).toLocaleString('en-US');
   ok(bags[1].includes('寄艙行李 1 件 × 23 kg（每人）'), '回程：寄艙行李 1 件 × 23 kg');
   ok(bags[2].includes('已含來回程寄艙行李各 1 件 × 23 kg'), '機票卡註明已含來回行李');
   eq(fl.outbound.baggage.kg + fl.return.baggage.kg, 46, '數據：來回程各 23 kg');
+  // 同行者 UO848
+  const coCard = page.locator('#flights .f-companion');
+  eq(await coCard.count(), 1, '航班版塊有同行者去程卡');
+  const coTxt = await coCard.textContent();
+  for (const t of ['UO848', '09:20', '14:25', 'NRT T2', 'HK Express', '2027-03-04（四）', '4 小時 05 分']) ok(coTxt.includes(t), `同行者航班含「${t}」`);
+  ok(ftxt.includes('機票費用未計入預算'), '注意事項提示同行者機票未計入預算');
 
   // ---------- 1c. Route plan ----------
   console.log('\n[1c] 栂池往返交通');
