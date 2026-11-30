@@ -714,6 +714,382 @@
         "上野站大型儲物櫃少，下午常滿；建議選可放行李的燒肉店，或兩人輪流看管行李。",
         "酒店電話 +81 261-72-5154：預計 21:30 後到達便先致電或電郵通知。"
       ]
+    },
+    "arrivalTracker": {
+      "title": "即時追蹤（當日用）",
+      "storageKey": "hakuba-arrival-tracker-v1",
+      "lastBus": "20:30",
+      "busBuffer": 15,
+      "checkin": "23:00",
+      "hotelPhone": "+81 261-72-5154",
+      "note": "時刻表：Skyliner（京成官網）、北陸新幹線 3/4（NAVITIME；上野開車時間 = 東京 + 6 分鐘估算）、Alpico 長野 → 白馬冬季現場購票班次。轉乘緩衝：入境大堂 → Skyliner 10 分；燒肉店 → JR 上野新幹線月台 20 分；長野站 → 東口巴士站 15 分；巴士 → 的士 5 分＋車程 20 分。資料只儲存在這部手機的瀏覽器。",
+      "tables": {
+        "skyliner": [
+          {
+            "dep": "12:59",
+            "arr": "13:43",
+            "name": "Skyliner 28"
+          },
+          {
+            "dep": "13:13",
+            "arr": "14:06",
+            "name": "Skyliner 130"
+          },
+          {
+            "dep": "13:39",
+            "arr": "14:23",
+            "name": "Skyliner 32"
+          },
+          {
+            "dep": "13:59",
+            "arr": "14:43",
+            "name": "Skyliner 34"
+          },
+          {
+            "dep": "14:13",
+            "arr": "15:06",
+            "name": "Skyliner 136"
+          },
+          {
+            "dep": "14:39",
+            "arr": "15:23",
+            "name": "Skyliner 38"
+          },
+          {
+            "dep": "14:59",
+            "arr": "15:43",
+            "name": "Skyliner 40"
+          },
+          {
+            "dep": "15:13",
+            "arr": "16:06",
+            "name": "Skyliner 142"
+          },
+          {
+            "dep": "15:39",
+            "arr": "16:24",
+            "name": "Skyliner 44"
+          },
+          {
+            "dep": "15:59",
+            "arr": "16:43",
+            "name": "Skyliner 46"
+          },
+          {
+            "dep": "16:13",
+            "arr": "17:10",
+            "name": "Skyliner 148"
+          },
+          {
+            "dep": "16:39",
+            "arr": "17:24",
+            "name": "Skyliner 50"
+          },
+          {
+            "dep": "16:59",
+            "arr": "17:43",
+            "name": "Skyliner 52"
+          },
+          {
+            "dep": "17:19",
+            "arr": "18:07",
+            "name": "Skyliner 154"
+          },
+          {
+            "dep": "17:39",
+            "arr": "18:24",
+            "name": "Skyliner 56"
+          },
+          {
+            "dep": "17:59",
+            "arr": "18:48",
+            "name": "Skyliner 58"
+          },
+          {
+            "dep": "18:15",
+            "arr": "19:11",
+            "name": "Skyliner 160"
+          },
+          {
+            "dep": "18:40",
+            "arr": "19:27",
+            "name": "Skyliner 62"
+          },
+          {
+            "dep": "19:00",
+            "arr": "19:49",
+            "name": "Skyliner 64"
+          },
+          {
+            "dep": "19:20",
+            "arr": "20:10",
+            "name": "Skyliner 166"
+          }
+        ],
+        "shinkansen": [
+          {
+            "dep": "15:10",
+            "arr": "16:46",
+            "name": "ASAMA 617",
+            "note": "東京 15:04 開"
+          },
+          {
+            "dep": "15:30",
+            "arr": "16:50",
+            "name": "HAKUTAKA 569",
+            "note": "東京 15:24 開"
+          },
+          {
+            "dep": "15:58",
+            "arr": "17:41",
+            "name": "ASAMA 619",
+            "note": "東京 15:52 開"
+          },
+          {
+            "dep": "16:30",
+            "arr": "17:44",
+            "name": "KAGAYAKI 511",
+            "note": "東京 16:24 開；全車指定席"
+          },
+          {
+            "dep": "16:38",
+            "arr": "18:07",
+            "name": "HAKUTAKA 571",
+            "note": "東京 16:32 開"
+          },
+          {
+            "dep": "16:58",
+            "arr": "18:38",
+            "name": "ASAMA 621",
+            "note": "東京 16:52 開"
+          },
+          {
+            "dep": "17:30",
+            "arr": "18:47",
+            "name": "KAGAYAKI 513",
+            "note": "東京 17:24 開；全車指定席"
+          },
+          {
+            "dep": "17:46",
+            "arr": "19:24",
+            "name": "ASAMA 623",
+            "note": "東京 17:40 開"
+          },
+          {
+            "dep": "18:10",
+            "arr": "19:40",
+            "name": "HAKUTAKA 573",
+            "note": "東京 18:04 開"
+          },
+          {
+            "dep": "18:30",
+            "arr": "19:44",
+            "name": "KAGAYAKI 515",
+            "note": "東京 18:24 開；全車指定席"
+          },
+          {
+            "dep": "18:46",
+            "arr": "20:24",
+            "name": "ASAMA 625",
+            "note": "東京 18:40 開"
+          },
+          {
+            "dep": "19:10",
+            "arr": "20:40",
+            "name": "HAKUTAKA 575",
+            "note": "東京 19:04 開"
+          },
+          {
+            "dep": "19:38",
+            "arr": "21:11",
+            "name": "ASAMA 627",
+            "note": "東京 19:32 開"
+          },
+          {
+            "dep": "20:06",
+            "arr": "21:19",
+            "name": "KAGAYAKI 517",
+            "note": "東京 20:00 開；全車指定席"
+          },
+          {
+            "dep": "20:18",
+            "arr": "21:47",
+            "name": "HAKUTAKA 577",
+            "note": "東京 20:12 開"
+          },
+          {
+            "dep": "20:42",
+            "arr": "22:16",
+            "name": "ASAMA 629",
+            "note": "東京 20:36 開"
+          },
+          {
+            "dep": "21:10",
+            "arr": "22:23",
+            "name": "KAGAYAKI 519",
+            "note": "東京 21:04 開；全車指定席"
+          },
+          {
+            "dep": "21:34",
+            "arr": "23:11",
+            "name": "ASAMA 631",
+            "note": "東京 21:28 開"
+          }
+        ],
+        "alpico": [
+          {
+            "dep": "08:15",
+            "arr": "09:25",
+            "name": "Alpico 巴士"
+          },
+          {
+            "dep": "09:00",
+            "arr": "10:10",
+            "name": "Alpico 巴士"
+          },
+          {
+            "dep": "09:30",
+            "arr": "10:40",
+            "name": "Alpico 巴士"
+          },
+          {
+            "dep": "10:20",
+            "arr": "11:30",
+            "name": "Alpico 巴士"
+          },
+          {
+            "dep": "11:20",
+            "arr": "12:30",
+            "name": "Alpico 巴士"
+          },
+          {
+            "dep": "12:30",
+            "arr": "13:40",
+            "name": "Alpico 巴士"
+          },
+          {
+            "dep": "13:00",
+            "arr": "14:10",
+            "name": "Alpico 巴士"
+          },
+          {
+            "dep": "13:30",
+            "arr": "14:40",
+            "name": "Alpico 巴士"
+          },
+          {
+            "dep": "14:00",
+            "arr": "15:10",
+            "name": "Alpico 巴士"
+          },
+          {
+            "dep": "14:30",
+            "arr": "15:40",
+            "name": "Alpico 巴士"
+          },
+          {
+            "dep": "15:10",
+            "arr": "16:20",
+            "name": "Alpico 巴士"
+          },
+          {
+            "dep": "17:00",
+            "arr": "18:10",
+            "name": "Alpico 巴士"
+          },
+          {
+            "dep": "17:10",
+            "arr": "18:25",
+            "name": "Alpico 巴士"
+          },
+          {
+            "dep": "18:20",
+            "arr": "19:35",
+            "name": "Alpico 巴士"
+          },
+          {
+            "dep": "20:30",
+            "arr": "21:40",
+            "name": "Alpico 巴士"
+          }
+        ]
+      },
+      "steps": [
+        {
+          "id": "land",
+          "icon": "✈️",
+          "title": "HX604 抵達成田 T1",
+          "plan": "13:20",
+          "kind": "input",
+          "place": "成田 T1"
+        },
+        {
+          "id": "exit",
+          "icon": "🛂",
+          "title": "離開入境大堂",
+          "plan": "14:25",
+          "kind": "input",
+          "place": "成田 T1 入境大堂",
+          "hint": "下機 15＋入境 30＋行李及海關 20 分鐘"
+        },
+        {
+          "id": "sky",
+          "icon": "🚄",
+          "title": "Skyliner 成田 T1 → 京成上野",
+          "plan": "15:23",
+          "planPick": "14:39",
+          "kind": "ride",
+          "table": "skyliner",
+          "from": "exit",
+          "buf": 10,
+          "place": "京成上野"
+        },
+        {
+          "id": "meal",
+          "icon": "🍖",
+          "title": "上野燒肉完結，離開餐廳",
+          "plan": "17:45",
+          "kind": "input",
+          "place": "上野",
+          "mealHint": true
+        },
+        {
+          "id": "shin",
+          "icon": "🚄",
+          "title": "北陸新幹線 上野 → 長野",
+          "plan": "19:40",
+          "planPick": "18:10",
+          "kind": "ride",
+          "table": "shinkansen",
+          "from": "meal",
+          "buf": 20,
+          "place": "長野",
+          "checkBus": true
+        },
+        {
+          "id": "bus",
+          "icon": "🚌",
+          "title": "Alpico 長野站東口 → 白馬八方",
+          "plan": "21:40",
+          "planPick": "20:30",
+          "kind": "ride",
+          "table": "alpico",
+          "from": "shin",
+          "buf": 15,
+          "place": "白馬八方巴士總站",
+          "none": "尾班 20:30 已過：改在長野站坐的士或包車直達栂池（約 ¥25,000–35,000／車），並致電酒店 +81 261-72-5154。"
+        },
+        {
+          "id": "taxi",
+          "icon": "🚕",
+          "title": "的士 白馬八方 → 栂池酒店",
+          "plan": "22:05",
+          "kind": "calc",
+          "from": "bus",
+          "add": 25,
+          "place": "hareruya tsugaike"
+        }
+      ]
     }
   },
   "resorts": [

@@ -103,6 +103,64 @@ const yen = n => '¥' + Math.round(n).toLocaleString('en-US');
   ok(atxt.includes('15:20') && atxt.includes('17:00、17:10、18:20、20:30'), 'Alpico 冬季班次及預約制最後 15:20');
   ok(!atxt.includes('直達栂池（90'), '已移除不存在的長野→栂池直達巴士');
   ap.plans.forEach((pl, i) => ok(pl.steps.length > 0 && pl.book.length > 0, `方案 ${pl.id} 有步驟及預訂項目`));
+
+  // ---- 到達日分頁：方案比較 / 即時追蹤 ----
+  const at = data.meta.arrivalTracker;
+  eq(await page.locator('#arrival .arr-tabs [role="tab"]').count(), 2, '到達日 2 個分頁');
+  eq(await page.getAttribute('#arrTabPlans', 'aria-selected'), 'true', '預設顯示方案比較');
+  ok(await page.isVisible('#arrPanelPlans') && !(await page.isVisible('#arrPanelTrack')), '預設只顯示方案比較，追蹤分頁收起');
+  await page.click('#arrTabTrack');
+  ok(await page.isVisible('#arrPanelTrack') && !(await page.isVisible('#arrPanelPlans')), '按「即時追蹤」切換分頁');
+  eq(await page.getAttribute('#arrTabTrack', 'aria-selected'), 'true', '追蹤分頁 aria-selected');
+  const trk = page.locator('#trk');
+  eq(await trk.locator('.mini li').count(), at.steps.length, `追蹤 ${at.steps.length} 個步驟`);
+  ok((await trk.locator('.focus .big').textContent()).includes('HX604'), '初始下一步為落地');
+  eq((await page.textContent('#trkHotel')).trim(), '22:05', '初始預計到酒店 22:05');
+  await trk.locator('[data-back]').isDisabled().then(v => ok(v, '第 1 步上一步按鈕停用'));
+  // +10 分：落地 13:20 → 13:30
+  await trk.locator('[data-plus="land"]').click();
+  eq(await trk.locator('[data-actual="land"]').inputValue(), '13:30', '+10 分：13:20 → 13:30');
+  await trk.locator('[data-lock="land"]').click();
+  ok((await trk.locator('.focus .big').textContent()).includes('離開入境大堂'), '打剔已到達後跳到下一步');
+  eq((await page.textContent('#trkProgress')).trim(), '1 / 7', '進度 1 / 7');
+  // 上一步
+  await trk.locator('[data-back]').click();
+  ok((await trk.locator('.focus .big').textContent()).includes('HX604'), '上一步回到落地並解鎖');
+  ok(!(await trk.locator('[data-actual="land"]').isDisabled()), '上一步後時間可修改');
+  // 示範：入境慢 15 分鐘
+  await trk.locator('[data-demo]').click();
+  ok((await trk.locator('.focus .big').textContent()).includes('燒肉'), '示範：下一步為燒肉');
+  ok((await trk.textContent()).includes('最遲 18:10 離開餐廳'), '燒肉最遲離開時間 18:10');
+  await trk.locator('[data-lock="meal"]').click();
+  const chipTxt = await trk.locator('.chip').allTextContents();
+  ok(chipTxt[0].includes('18:30') && chipTxt[0].includes('KAGAYAKI 515'), '燒肉 17:55 完 → 最早可搭 KAGAYAKI 515 上野 18:30');
+  ok((await trk.textContent()).includes('原定 HAKUTAKA 573（18:10 開）趕不上，已自動改為 KAGAYAKI 515'), '趕不上原定班次時自動改班');
+  ok((await trk.textContent()).includes('可接 20:30 尾班巴士'), '19:44 到長野可接尾班');
+  eq(await trk.locator('.chip.late').count(), 2, '趕不上尾班巴士的新幹線標紅（3 個建議中 2 個）');
+  // 選另一班 → 趕不上尾班
+  await trk.locator('.chip').nth(1).click();
+  ok((await trk.textContent()).includes('趕不上 20:30 尾班巴士'), '選 ASAMA 625 → 提示趕不上尾班');
+  await trk.locator('.chip').nth(0).click();
+  await trk.locator('[data-lock="shin"]').click();
+  await trk.locator('[data-lock="bus"]').click();
+  eq((await page.textContent('#trkHotel')).trim(), '22:05', '20:30 巴士 → 22:05 到酒店');
+  // 修改已鎖定的步驟
+  await trk.locator('[data-unlock="exit"]').click();
+  ok(!(await trk.locator('.mini li[data-step="exit"]').getAttribute('class')).includes('done'), '「修改」解鎖已完成步驟');
+  await trk.locator('[data-lock="exit"]').click();
+  // 儲存於本機：重新載入後保留
+  await page.reload({ waitUntil: 'load' });
+  await page.waitForSelector('#trk .mini li');
+  eq(await page.getAttribute('#arrTabTrack', 'aria-selected'), 'true', '重新載入後保持在追蹤分頁');
+  eq((await page.textContent('#trkProgress')).trim(), '6 / 7', '重新載入後保留進度 6 / 7');
+  // 重設並回到方案比較
+  page.once('dialog', dlg => dlg.accept());
+  await page.click('#trk [data-reset]');
+  eq((await page.textContent('#trkProgress')).trim(), '0 / 7', '全部重設');
+  await page.focus('#arrTabTrack');
+  await page.keyboard.press('ArrowLeft');
+  eq(await page.getAttribute('#arrTabPlans', 'aria-selected'), 'true', '鍵盤 ← 切換回方案比較');
+  ok(await page.isVisible('#arrPanelPlans'), '方案比較重新顯示');
   // selected resort side panel
   const side = await page.textContent('#tsugaike .selected-side');
   ok(side.includes('索道一覽（18 條）') && side.includes('29,300') && side.includes('17.9 km'), '栂池索道一覽');
@@ -661,6 +719,17 @@ const yen = n => '¥' + Math.round(n).toLocaleString('en-US');
   ok((await page.textContent('#rcRemark')).includes('④'), '手機版備註跟隨切換');
   const rcW = await page.evaluate(() => document.querySelector('#routeCarousel').getBoundingClientRect().right);
   ok(rcW <= 375, `手機版交通輪播不超出畫面（${rcW}）`);
+  // 到達日追蹤分頁：手機版
+  await page.locator('#arrTabTrack').scrollIntoViewIfNeeded();
+  await page.tap('#arrTabTrack');
+  await page.tap('#trk [data-demo]');
+  const trkOv = await page.evaluate(() => document.documentElement.scrollWidth);
+  ok(trkOv <= 375, `手機版追蹤分頁無水平捲動（${trkOv}）`);
+  const trkSmall = await page.$$eval('#trk button, #trk .lock', bs => bs.filter(b => b.offsetParent && b.getBoundingClientRect().height < 32).map(b => b.textContent.trim()));
+  eq(trkSmall.length, 0, '追蹤分頁按鈕高度 ≥ 32px：' + trkSmall.join('、'));
+  await page.tap('#trk [data-plus="meal"]');
+  eq(await page.inputValue('#trk [data-actual="meal"]'), '18:05', '手機版 +10 分');
+  await page.tap('#arrTabPlans');
   // pinch zoom in lightbox
   await page.locator('.flip').first().locator('.thumb-btn').scrollIntoViewIfNeeded();
   await page.locator('.flip').first().locator('.thumb-btn').click();
