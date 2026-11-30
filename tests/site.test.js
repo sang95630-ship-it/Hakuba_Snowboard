@@ -46,7 +46,7 @@ const yen = n => '¥' + Math.round(n).toLocaleString('en-US');
   eq(await page.locator('.loc-item').count(), 5, '位置清單 5 項');
   eq(await page.locator('#carousel .carousel-slide').count(), 5, '輪播 5 張（其他雪場）');
   eq(await page.locator('.hero-map .carousel-slide').count(), 1, 'Hero 只顯示栂池地圖');
-  eq(await page.locator('.leaflet-marker-icon').count(), 5, 'Leaflet 標記 5 個');
+  eq(await page.locator('#resortMap .leaflet-marker-icon').count(), 5, 'Leaflet 標記 5 個');
   eq(await page.locator('.stay-card').count(), 5, '住宿卡 5 張');
   for (const id of ['overview', 'booked', 'flights', 'route', 'arrival', 'tsugaike', 'budget', 'notes', 'others', 'maps', 'location', 'compare', 'lifts', 'resorts', 'stay'])
     ok(await page.locator('#' + id).count() === 1, `版塊 #${id} 存在`);
@@ -170,7 +170,7 @@ const yen = n => '¥' + Math.round(n).toLocaleString('en-US');
   await page.waitForTimeout(300);
   ok(await page.$eval('#others', d => d.open), '點擊後展開其他雪場');
   ok(await page.locator('#compareTable').isVisible(), '展開後比較表可見');
-  ok(await page.locator('.leaflet-marker-icon').first().isVisible(), '展開後地圖標記可見（已重算地圖大小）');
+  ok(await page.locator('#resortMap .leaflet-marker-icon').first().isVisible(), '展開後地圖標記可見（已重算地圖大小）');
   ok(await page.$eval('#resortMap', el => el.querySelector('.leaflet-tile-pane') && el.clientWidth > 300), '地圖容器大小正常');
 
   // ---------- 1b. Flights ----------
@@ -617,7 +617,7 @@ const yen = n => '¥' + Math.round(n).toLocaleString('en-US');
   ok(gmLinks.every(l => l.href.startsWith('https://www.google.com/maps/search/?api=1&query=') && l.t === '_blank' && l.rel.includes('noopener')), 'Google Maps 連結格式正確、新分頁、noopener');
   const expectQ = [...data.resorts].sort((a, b) => b.location.lat - a.location.lat).map(r => r.location.googleMapsUrl);
   eq(JSON.stringify(gmLinks.map(l => l.href)), JSON.stringify(expectQ), 'Google Maps 連結與 JSON 一致');
-  await page.locator('.leaflet-marker-icon').nth(2).click();
+  await page.locator('#resortMap .leaflet-marker-icon').nth(2).click();
   await page.waitForSelector('.leaflet-popup-content');
   const pop = await page.textContent('.leaflet-popup-content');
   ok(pop.includes('3.') && pop.includes('在 Google Maps 開啟'), '點擊標記出現 popup + Google Maps 按鈕');

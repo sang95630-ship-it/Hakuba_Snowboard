@@ -237,6 +237,13 @@ h1{font-size:var(--text-2xl)}
 #trk .mini li.current .ck{border-color:var(--color-primary)}
 #trk .mini .t{font-variant-numeric:tabular-nums;text-align:right;font-size:.88rem}
 #trk .trk-note{margin-top:var(--space-3)}
+#trk .bp{margin-top:.8rem;padding:.75rem;border:1px solid var(--color-border);border-radius:12px;background:var(--color-surface-offset)}
+#trk .bp-head{display:flex;justify-content:space-between;align-items:center;gap:.5rem}
+#trk .bp-maps{font-size:.82rem;color:var(--color-primary);font-weight:600;min-height:32px;display:inline-flex;align-items:center}
+#trk .bp-name{font-weight:700;margin-top:.15rem}
+#trk .bp-map{height:170px;border-radius:10px;margin:.55rem 0;overflow:hidden;background:var(--color-surface);z-index:0}
+#trk .bp-how{margin:.2rem 0 0;padding-left:1.1rem;font-size:.85rem}
+#trk .bp-how li{margin:.2rem 0}
 
 /* ===== LOCATION MAP ===== */
 .location-grid{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:var(--space-6);align-items:start}
@@ -251,7 +258,7 @@ h1{font-size:var(--text-2xl)}
 .pin{width:30px;height:30px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);background:var(--color-primary);
   border:3px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.35);display:grid;place-items:center}
 .pin span{transform:rotate(45deg);color:#fff;font-weight:700;font-size:13px;font-family:var(--font-body)}
-.leaflet-div-icon.pin-wrap{background:none;border:none}
+.leaflet-div-icon.pin-wrap,.leaflet-div-icon.bp-pin-wrap{background:none;border:none}
 .leaflet-popup-content{margin:.8rem 1rem;font-family:var(--font-body);line-height:1.5}
 .popup h3{font-size:1rem;margin-bottom:.2rem}
 .popup p{margin:.15rem 0;font-size:.85rem;color:#546a80}
@@ -1738,6 +1745,27 @@ function initTracker(cfg){
     return opts.length ? `<div class="chips">${opts.map((x, i) => `<button type="button" class="chip${p && p.dep === x.dep ? ' sel' : ''}${i === 0 ? ' best' : ''}${st.checkBus && !busOk(x.arr) ? ' late' : ''}" data-pick="${st.id}" data-dep="${x.dep}">
       <b>${x.dep} → ${x.arr}</b><br><span class="small muted">${esc(x.name)}${x.note ? '・' + esc(x.note) : ''}・緩衝 ${x.slack} 分</span></button>`).join('')}</div>` : '';
   }
+  function pointHTML(st){
+    const key = (cfg.stepPoint || {})[st.id], pt = key && (cfg.points || {})[key];
+    if (!pt) return '';
+    const next = key !== st.id;
+    return `<div class="bp" data-point="${esc(key)}">
+      <div class="bp-head"><span class="lbl">📍 ${next ? '下一個上車點' : '上車點'}</span><a class="bp-maps" href="${esc(safeUrl(pt.maps))}" target="_blank" rel="noopener noreferrer">Google Maps ↗</a></div>
+      <div class="bp-name">${esc(pt.name)}</div>
+      <div class="small muted">${esc(pt.board)}・${esc(pt.walk)}</div>
+      <div class="bp-map" data-lat="${pt.lat}" data-lng="${pt.lng}" role="img" aria-label="${esc(pt.name)} 位置地圖"></div>
+      <ul class="bp-how">${pt.how.map(h => `<li>${esc(h)}</li>`).join('')}</ul>
+    </div>`;
+  }
+  function drawPointMap(){
+    const el = root.querySelector('.bp-map');
+    if (!el || !(window.L && typeof L.map === 'function')) { if (el) el.remove(); return; }
+    const ll = [+el.dataset.lat, +el.dataset.lng];
+    const m = L.map(el, { zoomControl: false, attributionControl: true, dragging: false, scrollWheelZoom: false, doubleClickZoom: false, boxZoom: false, keyboard: false, touchZoom: false, tap: false }).setView(ll, 16);
+    m.attributionControl.setPrefix(false);
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, subdomains: 'abc', attribution: '© OpenStreetMap' }).addTo(m);
+    L.marker(ll, { icon: L.divIcon({ className: 'bp-pin-wrap', html: '<div class="pin"><span>📍</span></div>', iconSize: [30, 30], iconAnchor: [15, 30] }) }).addTo(m);
+  }
   function render(){
     const c = currentIdx(), hotel = eff(STEPS[STEPS.length - 1]);
     const busStep = STEPS.find(s => s.table === 'alpico'), busP = busStep && pickOf(busStep);
@@ -1762,6 +1790,7 @@ function initTracker(cfg){
         ${st.kind === 'ride' ? `<div class="small muted" style="margin-top:.5rem">其他可搭班次：</div>${chipsHTML(st, 3)}` : ''}
         <div class="row">實際到達 ${inputHTML(st)} ${lockHTML(st)}</div>
         ${alerts(st).map(([k, t]) => `<div class="alert ${k}">${esc(t)}</div>`).join('')}
+        ${pointHTML(st)}
         ${prog}${back}</div>`;
     }
     const list = `<div class="trk-card"><ul class="mini">${STEPS.map((st, i) => { const p = pickOf(st); return `<li class="${S.locked[st.id] ? 'done' : i === c ? 'current' : ''}" data-step="${st.id}">
@@ -1770,6 +1799,7 @@ function initTracker(cfg){
       <span class="t">${S.locked[st.id] ? '<b>' + esc(S.actual[st.id]) + '</b><br><button type="button" class="now-btn" data-unlock="' + st.id + '">修改</button>' : '<span class="muted">預計 ' + expected(st) + '</span>'}</span></li>`; }).join('')}</ul></div>`;
     root.innerHTML = `<div class="trk-tools"><button type="button" class="trk-tool" data-demo>載入示範（入境慢 15 分鐘）</button><button type="button" class="trk-tool" data-reset>全部重設</button></div>
       ${summary}${focus}${list}<p class="hint trk-note">${esc(cfg.note)}</p>`;
+    drawPointMap();
   }
   const commit = () => { save(); render(); };
   root.addEventListener('click', e => {
