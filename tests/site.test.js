@@ -152,21 +152,76 @@ const yen = n => '¥' + Math.round(n).toLocaleString('en-US');
   ok(icons.includes('🚕') && icons.includes('🍖'), '去程的士及燒肉圖示');
   ok(rtxt.includes('¥3,800') && rtxt.includes('估算'), '長野→栂池 ¥3,800 標示估算');
   eq(await page.locator('#route .link-row a').count(), rp.sources.length, '路線來源連結');
-  const dgs = page.locator('#route figure.route-diagram img');
-  eq(await dgs.count(), 2, '交通版塊有 2 張參考圖');
-  eq(JSON.stringify(await dgs.evaluateAll(x => x.map(e => e.getAttribute('src')))), JSON.stringify(['assets/route/narita-hakuba-fastest.webp', 'assets/route/tokyo-hakuba-5-ways.webp']), '參考圖為 WebP');
-  for (let k = 0; k < 2; k++) {
-    const dg = dgs.nth(k);
-    await dg.scrollIntoViewIfNeeded();
-    await page.waitForFunction(n => { const i = document.querySelectorAll('#route figure.route-diagram img')[n]; return i && i.complete && i.naturalWidth > 0; }, k, { timeout: 5000 }).catch(() => {});
-    ok(await dg.evaluate(el => el.complete && el.naturalWidth === +el.getAttribute('width')), `參考圖 ${k + 1} 成功載入`);
-    ok(await dg.evaluate(el => el.getBoundingClientRect().right <= document.documentElement.clientWidth), `參考圖 ${k + 1} 不超出畫面闊度`);
+  // 交通參考圖輪播（2 張路線圖 + 4 張時刻表）
+  const dgList = rp.diagrams;
+  eq(dgList.length, 6, '輪播共 6 張（2 張路線圖 + 4 張時刻表）');
+  eq(await page.locator('#route figure').count(), 0, '舊並排圖已改為輪播');
+  const rc = page.locator('#routeCarousel');
+  eq(await rc.locator('.carousel-slide').count(), 6, '輪播 6 張卡');
+  eq(JSON.stringify(await rc.locator('.carousel-slide img').evaluateAll(x => x.map(e => e.getAttribute('src')))), JSON.stringify(dgList.map(d => d.src)), '輪播圖片次序');
+  ok(dgList.every(d => d.src.endsWith('.webp')), '所有圖片為 WebP');
+  const rcTitle = () => page.textContent('#rcTitle');
+  const rcRemark = () => page.textContent('#rcRemark');
+  eq(await rcTitle(), dgList[0].title, '第 1 張標題');
+  ok((await rcRemark()).includes('¥10,280'), '第 1 張備註：新幹線以 ¥10,280 計');
+  eq((await page.textContent('#rcCounter')).trim(), '1 / 6', '計數 1 / 6');
+  await rc.scrollIntoViewIfNeeded();
+  await page.click('#rcNext');
+  eq(await rcTitle(), dgList[1].title, '下一張：5 種走法');
+  ok((await rcRemark()).includes('④') && (await rcRemark()).includes('HK$628'), '第 2 張備註跟隨切換');
+  await page.click('#rcNext');
+  eq(await rcTitle(), dgList[2].title, '第 3 張：Skyliner 時刻表');
+  eq(await page.locator('#rcRemark a').getAttribute('href'), 'https://www.keisei.co.jp/keisei/tetudou/skyliner/tc/traffic/skyliner_1125.php', 'Skyliner 備註為資料來源 URL');
+  ok((await rcRemark()).startsWith('資料來源：'), '時刻表備註以「資料來源」開頭');
+  const tts = [
+    [3, 'N\'EX', 'https://japantravel.navitime.com/zh-tw/booking/jr/search/?departure=00004637&arrival=00006668&date=20270304&time=13:00'],
+    [4, '北陸新幹線', 'https://japantravel.navitime.com/zh-tw/booking/jr/search?departure=00006668&arrival=00006275&date=20270304&time=15:00'],
+    [5, 'Alpico', 'https://visit-nagano.alpico.co.jp/zh-hant/timetable/hakuba-nagano-winter'],
+  ];
+  for (const [k, name, url] of tts) {
+    await page.locator('#rcDots button').nth(k).click();
+    ok((await rcTitle()).includes(name), `圓點跳到第 ${k + 1} 張：${name}`);
+    eq(await page.locator('#rcRemark a').getAttribute('href'), url, `${name} 時刻表來源 URL`);
+    eq(await page.locator('#rcRemark a').getAttribute('target'), '_blank', `${name} 來源開新分頁`);
   }
-  ok((await dgs.nth(0).getAttribute('alt')).includes('4 小時 30 分'), '參考圖 1 有替代文字');
-  ok((await dgs.nth(1).getAttribute('alt')).includes('5 種走法'), '參考圖 2 有替代文字');
-  const dgCaps = await page.$$eval('#route figure.route-diagram figcaption', x => x.map(e => e.textContent));
-  ok(dgCaps[0].includes('¥10,280'), '參考圖說明註明新幹線以 ¥10,280 計');
-  ok(dgCaps[1].includes('④') && dgCaps[1].includes('HK$628'), '5 種走法說明指出本行程採用 ④ 及 KKday 實價');
+  await page.click('#rcNext');
+  eq(await rcTitle(), dgList[0].title, '最後一張再按下一張回到第 1 張');
+  await page.click('#rcPrev');
+  eq(await rcTitle(), dgList[5].title, '第 1 張按上一張到最後一張');
+  // 滑鼠左右拉動
+  const rcBox = await rc.boundingBox();
+  await page.mouse.move(rcBox.x + rcBox.width * 0.7, rcBox.y + rcBox.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(rcBox.x + rcBox.width * 0.3, rcBox.y + rcBox.height / 2, { steps: 5 });
+  await page.mouse.up();
+  eq(await rcTitle(), dgList[0].title, '向左拉動切換到下一張');
+  eq(await page.locator('#lightbox.open').count(), 0, '拉動不會打開放大檢視');
+  await page.mouse.move(rcBox.x + rcBox.width * 0.3, rcBox.y + rcBox.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(rcBox.x + rcBox.width * 0.7, rcBox.y + rcBox.height / 2, { steps: 5 });
+  await page.mouse.up();
+  eq(await rcTitle(), dgList[5].title, '向右拉動切換到上一張');
+  // 鍵盤
+  await rc.locator('.carousel-slide').nth(5).focus();
+  await page.keyboard.press('ArrowRight');
+  eq(await rcTitle(), dgList[0].title, '鍵盤 → 切換');
+  // 點擊放大
+  await page.click('#rcNext');
+  await rc.locator('.carousel-slide').nth(1).click();
+  await page.waitForSelector('#lightbox.open');
+  ok((await page.textContent('#lbCaption')).includes(dgList[1].title), '放大檢視顯示所點的圖');
+  await page.waitForFunction(() => window.__lb.state().natW > 0, null, { timeout: 5000 });
+  eq(await page.$eval('#lbImg', el => el.naturalWidth), dgList[1].width, '放大檢視載入原尺寸圖片');
+  await page.click('#lbNext');
+  ok((await page.textContent('#lbCaption')).includes(dgList[2].title), '放大檢視可切換到下一張');
+  await page.click('#lbClose');
+  eq(await page.locator('#lightbox.open').count(), 0, '關閉放大檢視');
+  // 所有圖片可載入
+  const sizes = await page.evaluate(async list => Promise.all(list.map(d => new Promise(res => { const im = new Image(); im.onload = () => res([im.naturalWidth, im.naturalHeight]); im.onerror = () => res([0, 0]); im.src = d.src; }))), dgList);
+  ok(sizes.every((wh, k) => wh[0] === dgList[k].width && wh[1] === dgList[k].height), '6 張圖片載入且尺寸與資料一致');
+  ok(await rc.evaluate(el => el.getBoundingClientRect().right <= document.documentElement.clientWidth), '輪播不超出畫面闊度');
+  // 地圖輪播不受影響
+  ok((await page.textContent('#lbCaption')) !== null, '放大檢視元件正常');
   ok(await page.$$eval('#route a[href^="http"]', as => as.every(a => a.target === '_blank' && a.rel.includes('noopener'))), '路線外部連結新分頁 + noopener');
 
   // ---------- 2. Data fidelity ----------
@@ -590,6 +645,22 @@ const yen = n => '¥' + Math.round(n).toLocaleString('en-US');
   await touch('touchEnd');
   await page.waitForTimeout(500);
   ok((await page.textContent('#carCaption')).startsWith(data.resorts[1].name), '手機左滑切換輪播');
+  // 交通參考圖輪播：手機觸控左右拉動
+  await page.locator('#routeCarousel').scrollIntoViewIfNeeded();
+  await page.waitForTimeout(300);
+  const rb = await page.locator('#routeCarousel').boundingBox();
+  const rcT0 = await page.textContent('#rcTitle');
+  await touch('touchStart', rb.x + rb.width * 0.8, rb.y + rb.height * 0.4);
+  await touch('touchMove', rb.x + rb.width * 0.5, rb.y + rb.height * 0.4);
+  await touch('touchMove', rb.x + rb.width * 0.2, rb.y + rb.height * 0.4);
+  await touch('touchEnd');
+  await page.waitForTimeout(500);
+  const rcT1 = await page.textContent('#rcTitle');
+  ok(rcT1 !== rcT0 && rcT1 === data.meta.routePlan.diagrams[1].title, '手機左拉切換交通參考圖');
+  eq(await page.locator('#lightbox.open').count(), 0, '手機拉動不會打開放大檢視');
+  ok((await page.textContent('#rcRemark')).includes('④'), '手機版備註跟隨切換');
+  const rcW = await page.evaluate(() => document.querySelector('#routeCarousel').getBoundingClientRect().right);
+  ok(rcW <= 375, `手機版交通輪播不超出畫面（${rcW}）`);
   // pinch zoom in lightbox
   await page.locator('.flip').first().locator('.thumb-btn').scrollIntoViewIfNeeded();
   await page.locator('.flip').first().locator('.thumb-btn').click();
