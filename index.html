@@ -188,6 +188,56 @@ h1{font-size:var(--text-2xl)}
 .carousel-caption{flex:1;font-size:var(--text-sm);font-weight:600;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .carousel-counter{font-size:var(--text-xs);color:var(--color-text-muted);font-variant-numeric:tabular-nums}
 
+/* ===== ARRIVAL TABS + TRACKER ===== */
+.arr-tabs{display:flex;gap:.4rem;flex-wrap:wrap;margin:0 0 var(--space-4)}
+.arr-tabs button{border:1px solid var(--color-border);background:var(--color-surface);color:var(--color-text);border-radius:var(--radius-full);padding:.45rem 1rem;font:inherit;font-size:var(--text-sm);font-weight:600;cursor:pointer;min-height:40px}
+.arr-tabs button[aria-selected="true"]{background:var(--color-primary);border-color:var(--color-primary);color:#fff}
+#trk{--ok:#1f8a4c;--ok-soft:#e3f4ea;--bad:#c0392b;--bad-soft:#fde7e4;--warn:#9a5c00;--warn-soft:#fff3dc;--soft:var(--color-primary-highlight)}
+[data-theme="dark"] #trk{--ok:#4cc27e;--ok-soft:#173326;--bad:#ff7b6b;--bad-soft:#3b1d1a;--warn:#f0b04a;--warn-soft:#3a2c12}
+#trk .trk-card{background:var(--color-surface);border:1px solid var(--color-border);border-radius:var(--radius-lg);padding:var(--space-4)}
+#trk .muted{color:var(--color-text-muted)}#trk .small{font-size:.82rem}
+#trk .time{font-variant-numeric:tabular-nums;font-weight:700}
+#trk .trk-tools{display:flex;gap:.4rem;flex-wrap:wrap;margin-bottom:var(--space-3)}
+#trk .trk-tool{border:1px solid var(--color-border);background:var(--color-surface);color:var(--color-text);border-radius:var(--radius-full);padding:.3rem .8rem;font:inherit;font-size:.82rem;cursor:pointer;min-height:34px}
+#trk .trk-summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.5rem;margin-bottom:var(--space-3)}
+#trk .trk-summary .trk-card{padding:.5rem .7rem;min-width:0}
+#trk .k{font-size:.72rem;color:var(--color-text-muted)}#trk .v{font-size:1.2rem;font-weight:700;font-variant-numeric:tabular-nums}
+#trk input[type=time]{font:inherit;font-variant-numeric:tabular-nums;padding:.35rem .5rem;border:1px solid var(--color-border);border-radius:8px;background:var(--color-surface);color:var(--color-text);min-width:7.2rem;min-height:38px}
+#trk input[type=time]:disabled{background:var(--ok-soft);border-color:var(--ok);opacity:1}
+#trk .lock{display:inline-flex;align-items:center;gap:.4rem;cursor:pointer;user-select:none;font-size:.9rem;padding:.3rem .7rem;border-radius:var(--radius-full);border:1px solid var(--color-border);min-height:38px}
+#trk .lock input{width:18px;height:18px;accent-color:var(--ok);margin:0}
+#trk .lock.on{background:var(--ok-soft);border-color:var(--ok);color:var(--ok);font-weight:600}
+#trk .plus-btn{border:1px solid var(--color-primary);background:var(--soft);color:var(--color-primary);font:inherit;font-size:.85rem;font-weight:700;border-radius:8px;padding:.3rem .7rem;cursor:pointer;min-height:38px}
+#trk .now-btn{border:0;background:none;color:var(--color-primary);font:inherit;font-size:.82rem;cursor:pointer;padding:.2rem .3rem;text-decoration:underline;min-height:32px}
+#trk .back-btn{border:1px solid var(--color-border);background:var(--color-surface);color:var(--color-text);font:inherit;font-size:.88rem;border-radius:10px;padding:.45rem .9rem;cursor:pointer;min-height:40px;text-align:left}
+#trk .back-btn:disabled{opacity:.45;cursor:default}
+#trk .chips{display:flex;flex-wrap:wrap;gap:.4rem;margin-top:.5rem}
+#trk .chip{border:1px solid var(--color-border);background:var(--color-surface-offset);color:var(--color-text);border-radius:10px;padding:.4rem .65rem;font:inherit;font-size:.85rem;cursor:pointer;text-align:left;line-height:1.3}
+#trk .chip.sel{border-color:var(--color-primary);background:var(--soft);box-shadow:0 0 0 1px var(--color-primary) inset}
+#trk .chip.best::after{content:"最早可搭";margin-left:6px;font-size:.7rem;color:#fff;background:var(--color-primary);padding:1px 6px;border-radius:999px}
+#trk .chip.late{border-color:var(--bad);background:var(--bad-soft)}
+#trk .tag{display:inline-block;font-size:.72rem;padding:1px 7px;border-radius:999px}
+#trk .tag.ok{background:var(--ok-soft);color:var(--ok)}#trk .tag.bad{background:var(--bad-soft);color:var(--bad)}
+#trk .alert{margin-top:.5rem;padding:.5rem .65rem;border-radius:10px;font-size:.85rem}
+#trk .alert.warn{background:var(--warn-soft);color:var(--warn)}#trk .alert.bad{background:var(--bad-soft);color:var(--bad)}#trk .alert.ok{background:var(--ok-soft);color:var(--ok)}
+#trk .focus{border:2px solid var(--color-primary);margin-bottom:var(--space-3)}
+#trk .lbl{font-size:.75rem;letter-spacing:.08em;color:var(--color-primary);font-weight:700}
+#trk .big{font-size:1.4rem;font-weight:800;margin:.2rem 0;font-family:var(--font-body)}
+#trk .row{display:flex;align-items:center;gap:.6rem;flex-wrap:wrap;margin-top:.6rem}
+#trk .slack{font-size:2rem;font-weight:800;font-variant-numeric:tabular-nums}
+#trk .prog{display:flex;gap:4px;margin:.7rem 0 .1rem}
+#trk .prog span{flex:1;height:6px;border-radius:3px;background:var(--color-border)}
+#trk .prog span.done{background:var(--ok)}#trk .prog span.current{background:var(--color-primary)}
+#trk .mini{list-style:none;margin:0;padding:0}
+#trk .mini li{display:grid;grid-template-columns:28px 1fr auto;gap:.5rem;align-items:center;padding:.55rem .25rem;border-bottom:1px solid var(--color-divider)}
+#trk .mini li:last-child{border-bottom:0}
+#trk .ck{width:22px;height:22px;border-radius:50%;border:2px solid var(--color-border);display:grid;place-items:center;font-size:.75rem;color:#fff}
+#trk .mini li.done .ck{background:var(--ok);border-color:var(--ok)}
+#trk .mini li.current{background:var(--soft);border-radius:8px}
+#trk .mini li.current .ck{border-color:var(--color-primary)}
+#trk .mini .t{font-variant-numeric:tabular-nums;text-align:right;font-size:.88rem}
+#trk .trk-note{margin-top:var(--space-3)}
+
 /* ===== LOCATION MAP ===== */
 .location-grid{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:var(--space-6);align-items:start}
 #resortMap{height:clamp(360px,55vh,520px);border-radius:var(--radius-xl);overflow:hidden;
@@ -640,6 +690,7 @@ function render(data){
   initBudget(R, meta);
   initLightboxTriggers(R);
   initRouteCarousel(meta);
+  initArrivalTabs(meta);
   initScrollSpy();
   initOthers();
 }
@@ -801,6 +852,12 @@ function arrivalHTML(meta){
 <section class="section" id="arrival">
   <div class="container">
     <div class="section-head"><h2>${esc(a.title)} <span class="tag-est">計劃</span></h2><p>${esc(a.date)} · 先在上野吃燒肉，再入栂池。方案 A–C 按吃飯時間由短至長排列；方案 D 不經東京直達。時間會隨航班及入境浮動。</p></div>
+    ${meta.arrivalTracker ? `<div class="arr-tabs" role="tablist" aria-label="到達日檢視">
+      <button type="button" role="tab" id="arrTabPlans" aria-controls="arrPanelPlans" aria-selected="true">方案比較</button>
+      <button type="button" role="tab" id="arrTabTrack" aria-controls="arrPanelTrack" aria-selected="false" tabindex="-1">⏱ ${esc(meta.arrivalTracker.title)}</button>
+    </div>
+    <div id="arrPanelTrack" role="tabpanel" aria-labelledby="arrTabTrack" hidden><div id="trk"></div></div>` : ''}
+    <div id="arrPanelPlans" role="tabpanel" aria-labelledby="arrTabPlans">
     <article class="card arrival-common"><h3>共同部分（方案 A–C）</h3>${steps(a.common)}</article>
     <div class="plan-grid">${a.plans.map(p => `<article class="card plan-card${p.recommended ? ' is-rec' : ''}" data-plan="${esc(p.id)}">
       <div class="bk-head"><h3>${esc(p.name)}</h3>${p.recommended ? '<span class="pill">建議</span>' : ''}</div>
@@ -814,6 +871,7 @@ function arrivalHTML(meta){
       <p class="hint">風險：${esc(p.risk)}</p>
     </article>`).join('')}</div>
     <ul class="plain-list table-notes">${a.tips.map(x => `<li>${esc(x)}</li>`).join('')}</ul>
+    </div>
   </div>
 </section>`;
 }
@@ -1601,6 +1659,146 @@ function initRouteCarousel(meta){
     LB.open(items, j);
   }));
   go(0);
+}
+
+/* ===== ARRIVAL TABS + TRACKER（到達日即時追蹤）===== */
+function initArrivalTabs(meta){
+  const tabs = [$('#arrTabPlans'), $('#arrTabTrack')].filter(Boolean);
+  if (tabs.length < 2) return;
+  const panels = { arrTabPlans: $('#arrPanelPlans'), arrTabTrack: $('#arrPanelTrack') };
+  const KEY = 'hakuba-arrival-tab';
+  const show = (id, focus) => {
+    tabs.forEach(t => { const on = t.id === id; t.setAttribute('aria-selected', String(on)); t.tabIndex = on ? 0 : -1; panels[t.id].hidden = !on; });
+    try { localStorage.setItem(KEY, id); } catch (e) {}
+    if (focus) $('#' + id).focus();
+  };
+  tabs.forEach((t, i) => {
+    t.addEventListener('click', () => show(t.id));
+    t.addEventListener('keydown', e => {
+      if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') { e.preventDefault(); show(tabs[(i + (e.key === 'ArrowRight' ? 1 : tabs.length - 1)) % tabs.length].id, true); }
+    });
+  });
+  let saved = null;
+  try { saved = localStorage.getItem(KEY); } catch (e) {}
+  show(location.hash === '#tracker' || saved === 'arrTabTrack' ? 'arrTabTrack' : 'arrTabPlans');
+  initTracker(meta.arrivalTracker);
+}
+
+function initTracker(cfg){
+  const root = $('#trk');
+  if (!root || !cfg) return;
+  const pad2 = n => String(n).padStart(2, '0');
+  const mn = t => { if (!t) return null; const [h, m] = t.split(':').map(Number); return h * 60 + m; };
+  const hm = n => { n = ((n % 1440) + 1440) % 1440; return pad2(Math.floor(n / 60)) + ':' + pad2(n % 60); };
+  const nowHM = () => { const d = new Date(); return hm(d.getHours() * 60 + d.getMinutes()); };
+  const STEPS = cfg.steps.map(st => ({ ...st, rows: st.table ? cfg.tables[st.table] : null }));
+  const LAST_BUS = mn(cfg.lastBus), BUS_BUF = cfg.busBuffer, CHECKIN = mn(cfg.checkin);
+  const blank = () => ({ actual: {}, locked: {}, pick: {} });
+  let S = blank();
+  try { S = Object.assign(blank(), JSON.parse(localStorage.getItem(cfg.storageKey)) || {}); } catch (e) { S = blank(); }
+  const save = () => { try { localStorage.setItem(cfg.storageKey, JSON.stringify(S)); } catch (e) {} };
+
+  const byId = id => STEPS.find(s => s.id === id);
+  const rawPick = st => { const d = S.pick[st.id] || st.planPick; return st.rows.find(x => x.dep === d) || null; };
+  const eff = st => S.actual[st.id] || expected(st);
+  const base = st => mn(eff(byId(st.from)));
+  const options = st => { const ready = base(st) + st.buf; return st.rows.filter(x => mn(x.dep) >= ready).map(x => ({ ...x, slack: mn(x.dep) - ready })); };
+  function pickOf(st){ // 趕不上便自動改為最早可搭的下一班（已鎖定則保持）
+    if (st.kind !== 'ride') return null;
+    const p = rawPick(st);
+    if (S.locked[st.id] || !p) return p;
+    if (mn(p.dep) >= base(st) + st.buf) return p;
+    const o = options(st); return o.length ? o[0] : null;
+  }
+  function expected(st){
+    if (st.kind === 'ride') { const p = pickOf(st); return p ? p.arr : st.plan; }
+    if (st.kind === 'calc') return hm(mn(eff(byId(st.from))) + st.add);
+    return st.plan;
+  }
+  const currentIdx = () => { const i = STEPS.findIndex(s => !S.locked[s.id]); return i < 0 ? STEPS.length : i; };
+  const busOk = arr => mn(arr) + BUS_BUF <= LAST_BUS;
+  const shinRows = (STEPS.find(s => s.checkBus) || {}).rows || [];
+  const mealLatest = () => { const ok = shinRows.filter(x => busOk(x.arr)), last = ok[ok.length - 1]; return last ? { leave: hm(mn(last.dep) - 20), train: last } : null; };
+  function alerts(st){
+    const out = [];
+    if (st.kind === 'ride') {
+      const p = pickOf(st), opts = options(st), r = rawPick(st);
+      if (!opts.length && !S.locked[st.id]) out.push(['bad', st.none || '之後已無班次。']);
+      else if (r && p && r.dep !== p.dep && !S.locked[st.id]) out.push(['warn', `原定 ${r.name}（${r.dep} 開）趕不上，已自動改為 ${p.name}（${p.dep} 開）。`]);
+      if (st.checkBus && p) out.push(busOk(p.arr) ? ['ok', `${p.arr} 到長野，可接 ${cfg.lastBus} 尾班巴士（到站後尚有 ${LAST_BUS - mn(p.arr)} 分鐘）`] : ['bad', `${p.arr} 到長野，趕不上 ${cfg.lastBus} 尾班巴士 → 預約長野的士直達栂池`]);
+    }
+    if (st.mealHint) { const m = mealLatest(); if (m) out.push(mn(eff(st)) <= mn(m.leave) ? ['ok', `最遲 ${m.leave} 離開餐廳（${m.train.name} 上野 ${m.train.dep} 開，仍可接尾班巴士）`] : ['bad', `已超過 ${m.leave}：趕不上 ${cfg.lastBus} 尾班巴士，改用方案 C（長野預約的士）`]); }
+    if (st.kind === 'calc') { const e = mn(eff(st)); out.push(e <= CHECKIN ? ['ok', `預計 ${eff(st)} 到酒店，比 ${cfg.checkin} 入住截止早 ${CHECKIN - e} 分鐘`] : ['bad', `預計 ${eff(st)} 到酒店，超過 ${cfg.checkin} 入住截止：立即致電 ${cfg.hotelPhone}`]); }
+    return out;
+  }
+  const lockHTML = st => `<label class="lock${S.locked[st.id] ? ' on' : ''}"><input type="checkbox" data-lock="${st.id}"${S.locked[st.id] ? ' checked' : ''}> ${S.locked[st.id] ? '已到達 ✓' : '已到達'}</label>`;
+  const inputHTML = st => `<input type="time" data-actual="${st.id}" value="${esc(S.actual[st.id] || '')}" aria-label="${esc(st.title)} 實際時間"${S.locked[st.id] ? ' disabled' : ''}>${S.locked[st.id] ? '' : ` <button type="button" class="plus-btn" data-plus="${st.id}" aria-label="${esc(st.title)} 時間加 10 分鐘">+10 分</button> <button type="button" class="now-btn" data-now="${st.id}">用現在時間</button>`}`;
+  function chipsHTML(st, limit){
+    const p = pickOf(st), opts = options(st).slice(0, limit);
+    return opts.length ? `<div class="chips">${opts.map((x, i) => `<button type="button" class="chip${p && p.dep === x.dep ? ' sel' : ''}${i === 0 ? ' best' : ''}${st.checkBus && !busOk(x.arr) ? ' late' : ''}" data-pick="${st.id}" data-dep="${x.dep}">
+      <b>${x.dep} → ${x.arr}</b><br><span class="small muted">${esc(x.name)}${x.note ? '・' + esc(x.note) : ''}・緩衝 ${x.slack} 分</span></button>`).join('')}</div>` : '';
+  }
+  function render(){
+    const c = currentIdx(), hotel = eff(STEPS[STEPS.length - 1]);
+    const busStep = STEPS.find(s => s.table === 'alpico'), busP = busStep && pickOf(busStep);
+    const lastOk = busStep && options(busStep).length > 0;
+    const summary = `<div class="trk-summary">
+      <div class="trk-card"><div class="k">進度</div><div class="v" id="trkProgress">${Math.min(c, STEPS.length)} / ${STEPS.length}</div></div>
+      <div class="trk-card"><div class="k">預計到酒店</div><div class="v" id="trkHotel" style="color:var(${mn(hotel) > CHECKIN ? '--bad' : '--ok'})">${hotel}</div></div>
+      <div class="trk-card"><div class="k">${esc(cfg.lastBus)} 尾班巴士</div><div class="v" style="font-size:1rem;padding-top:.25rem">${lastOk || S.locked[busStep.id] ? `<span class="tag ok">${busP && busP.dep === cfg.lastBus ? '趕得上' : '有班次'}</span>` : '<span class="tag bad">趕不上</span>'}</div></div></div>`;
+    const prog = `<div class="prog">${STEPS.map((s, i) => `<span class="${S.locked[s.id] ? 'done' : i === c ? 'current' : ''}"></span>`).join('')}</div>`;
+    const back = `<div class="row"><button type="button" class="back-btn" data-back${c === 0 ? ' disabled' : ''}>← 上一步${c > 0 ? '（' + esc(STEPS[c - 1].title) + '）' : ''}</button></div>`;
+    let focus;
+    if (c >= STEPS.length) focus = `<div class="trk-card focus"><div class="lbl">完成</div><div class="big">🏨 已抵達酒店，辛苦了！</div>${prog}${back}</div>`;
+    else {
+      const st = STEPS[c], p = pickOf(st);
+      const slack = st.kind === 'ride' && p ? mn(p.dep) - (base(st) + st.buf) : null;
+      focus = `<div class="trk-card focus"><div class="lbl">下一步（${c + 1} / ${STEPS.length}）</div>
+        <div class="big">${st.icon} ${esc(st.title)}</div>
+        ${st.hint ? `<div class="small muted">${esc(st.hint)}</div>` : ''}
+        ${st.kind === 'ride' && p ? `<div>搭 <b>${esc(p.name)}</b>：<span class="time">${p.dep}</span> 開 → <span class="time">${p.arr}</span> 到 ${esc(st.place)}</div>
+          <div class="row"><span class="slack" style="color:var(${slack < 0 ? '--bad' : slack < 10 ? '--warn' : '--ok'})">${slack < 0 ? '趕不上' : slack + ' 分'}</span><span class="muted small">轉乘緩衝<br>（已扣 ${st.buf} 分鐘步行）</span></div>`
+          : `<div>計劃 <span class="time">${st.plan}</span>・預計 <span class="time">${expected(st)}</span></div>`}
+        ${st.kind === 'ride' ? `<div class="small muted" style="margin-top:.5rem">其他可搭班次：</div>${chipsHTML(st, 3)}` : ''}
+        <div class="row">實際到達 ${inputHTML(st)} ${lockHTML(st)}</div>
+        ${alerts(st).map(([k, t]) => `<div class="alert ${k}">${esc(t)}</div>`).join('')}
+        ${prog}${back}</div>`;
+    }
+    const list = `<div class="trk-card"><ul class="mini">${STEPS.map((st, i) => { const p = pickOf(st); return `<li class="${S.locked[st.id] ? 'done' : i === c ? 'current' : ''}" data-step="${st.id}">
+      <span class="ck">${S.locked[st.id] ? '✓' : ''}</span>
+      <span>${st.icon} ${esc(st.title)}${st.kind === 'ride' && p ? `<br><span class="small muted">${esc(p.name)} ${p.dep} 開</span>` : ''}</span>
+      <span class="t">${S.locked[st.id] ? '<b>' + esc(S.actual[st.id]) + '</b><br><button type="button" class="now-btn" data-unlock="' + st.id + '">修改</button>' : '<span class="muted">預計 ' + expected(st) + '</span>'}</span></li>`; }).join('')}</ul></div>`;
+    root.innerHTML = `<div class="trk-tools"><button type="button" class="trk-tool" data-demo>載入示範（入境慢 15 分鐘）</button><button type="button" class="trk-tool" data-reset>全部重設</button></div>
+      ${summary}${focus}${list}<p class="hint trk-note">${esc(cfg.note)}</p>`;
+  }
+  const commit = () => { save(); render(); };
+  root.addEventListener('click', e => {
+    const t = e.target.closest('button');
+    if (!t || t.disabled) return;
+    if (t.dataset.pick) { S.pick[t.dataset.pick] = t.dataset.dep; return commit(); }
+    if (t.dataset.plus) { const id = t.dataset.plus; S.actual[id] = hm(mn(S.actual[id] || expected(byId(id))) + 10); return commit(); }
+    if (t.dataset.now) { S.actual[t.dataset.now] = nowHM(); return commit(); }
+    if (t.dataset.unlock) { delete S.locked[t.dataset.unlock]; return commit(); }
+    if ('back' in t.dataset) { const c = currentIdx(); if (c > 0) delete S.locked[STEPS[c - 1].id]; return commit(); }
+    if ('reset' in t.dataset) { if (confirm('清除所有已輸入的時間？')) { S = blank(); commit(); } return; }
+    if ('demo' in t.dataset) {
+      S = blank();
+      Object.assign(S.actual, { land: '13:31', exit: '14:44', sky: '15:43', meal: '17:55' });
+      Object.assign(S.locked, { land: true, exit: true, sky: true });
+      S.pick.sky = '14:59';
+      return commit();
+    }
+  });
+  root.addEventListener('change', e => {
+    const t = e.target;
+    if (t.dataset.actual) { if (t.value) S.actual[t.dataset.actual] = t.value; else delete S.actual[t.dataset.actual]; return commit(); }
+    if (t.dataset.lock) {
+      const id = t.dataset.lock;
+      if (t.checked) { if (!S.actual[id]) S.actual[id] = expected(byId(id)); S.locked[id] = true; } else delete S.locked[id];
+      return commit();
+    }
+  });
+  render();
 }
 
 /* ===== LOCATION MAP ===== */
