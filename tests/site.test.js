@@ -116,12 +116,28 @@ const yen = n => '¥' + Math.round(n).toLocaleString('en-US');
   eq(await trk.locator('.mini li').count(), at.steps.length, `追蹤 ${at.steps.length} 個步驟`);
   ok((await trk.locator('.focus .big').textContent()).includes('HX604'), '初始下一步為落地');
   eq((await page.textContent('#trkHotel')).trim(), '22:05', '初始預計到酒店 22:05');
+  // 上車點：資訊、地圖、相片位
+  eq(await trk.locator('.focus .bp').getAttribute('data-point'), 'sky', '落地步驟顯示下一個上車點：成田機場站');
+  ok((await trk.locator('.focus .bp').textContent()).includes('下一個上車點'), '等待步驟標示「下一個上車點」');
+  ok((await trk.locator('.focus .bp').textContent()).includes('換票'), '成田機場站說明包括換票');
+  eq(await trk.locator('.focus .bp-photo-empty').count(), 1, '預留相片位');
+  ok((await trk.locator('.focus .bp-photo-empty').textContent()).includes('相片位'), '相片位文字');
+  eq(await trk.locator('.focus .bp-maps').getAttribute('target'), '_blank', '上車點 Google Maps 開新分頁');
+  await page.waitForFunction(() => document.querySelectorAll('#trk .bp-map .leaflet-marker-icon').length === 1, null, { timeout: 5000 }).catch(() => {});
+  eq(await trk.locator('.bp-map .leaflet-marker-icon').count(), 1, '上車點小地圖有標記');
+  ok(Object.values(at.points).every(pt => 'photo' in pt && pt.how.length >= 3 && pt.maps.startsWith('https://www.google.com/maps/')), '4 個上車點均有相片欄、3 項說明及 Google Maps');
   await trk.locator('[data-back]').isDisabled().then(v => ok(v, '第 1 步上一步按鈕停用'));
   // +10 分：落地 13:20 → 13:30
   await trk.locator('[data-plus="land"]').click();
   eq(await trk.locator('[data-actual="land"]').inputValue(), '13:30', '+10 分：13:20 → 13:30');
   await trk.locator('[data-lock="land"]').click();
   ok((await trk.locator('.focus .big').textContent()).includes('離開入境大堂'), '打剔已到達後跳到下一步');
+  // 換票時間：14:25 出大堂 + 20 分 → 最早 14:59 Skyliner
+  await trk.locator('[data-lock="exit"]').click();
+  ok((await trk.locator('.focus').textContent()).includes('14:59') && (await trk.locator('.focus').textContent()).includes('換票'), '預留換票時間：14:25 出大堂 → 14:59 Skyliner');
+  eq((await trk.locator('.chip').first().textContent()).includes('14:59'), true, '最早可搭 14:59（14:39 已趕不上）');
+  eq(await trk.locator('.focus .bp').getAttribute('data-point'), 'sky', 'Skyliner 步驟顯示上車點');
+  await trk.locator('[data-back]').click();
   eq((await page.textContent('#trkProgress')).trim(), '1 / 7', '進度 1 / 7');
   // 上一步
   await trk.locator('[data-back]').click();
