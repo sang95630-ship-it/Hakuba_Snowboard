@@ -363,11 +363,14 @@ th[aria-sort="ascending"] .arrow,th[aria-sort="descending"] .arrow{opacity:1;col
 .plan-card.is-rec{border:2px solid var(--color-primary)}
 .plan-meal{font-weight:700}
 .plan-extra{font-size:var(--text-sm)}
-.route-diagrams{display:grid;gap:var(--space-4);margin-bottom:var(--space-4)}
-@media (min-width:1024px){.route-diagrams{grid-template-columns:1fr 1fr;align-items:start}}
-.route-diagram{margin:0;padding:var(--space-3)}
-.route-diagram img{display:block;width:100%;height:auto;border-radius:var(--radius-md,8px)}
-.route-diagram figcaption{margin-top:.6rem}
+.route-carousel{padding:var(--space-3);margin-bottom:var(--space-4)}
+.route-carousel .carousel{border-radius:var(--radius-lg)}
+.route-carousel .carousel-track{touch-action:pan-y}
+.route-carousel .carousel-slide{aspect-ratio:16/9;max-height:70vh;width:100%}
+.route-carousel .carousel-slide img{-webkit-user-drag:none;user-select:none}
+.route-carousel .carousel-caption{white-space:normal;overflow:visible;line-height:1.4}
+.rc-remark{margin:.6rem .25rem 0;min-height:2.6em;overflow-wrap:anywhere}
+.rc-remark a{color:var(--color-primary);word-break:break-all}
 .selected-grid{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:var(--space-5);align-items:start}
 .resort-grid.single{grid-template-columns:minmax(0,1fr)}
 .selected-side{display:flex;flex-direction:column;gap:.6rem}
@@ -500,7 +503,7 @@ footer p+p{margin-top:.3rem}
 </footer>
 
 <!-- LIGHTBOX -->
-<div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="雪場地圖放大檢視" aria-hidden="true">
+<div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="圖片放大檢視" aria-hidden="true">
   <div class="lb-bar">
     <p class="lb-caption" id="lbCaption"></p>
     <button class="lb-btn" type="button" id="lbZoomOut" aria-label="縮小">−</button>
@@ -636,6 +639,7 @@ function render(data){
   initFlip();
   initBudget(R, meta);
   initLightboxTriggers(R);
+  initRouteCarousel(meta);
   initScrollSpy();
   initOthers();
 }
@@ -901,10 +905,22 @@ function routeHTML(meta){
 <section class="section" id="route">
   <div class="container">
     <div class="section-head"><h2>栂池往返交通 <span class="tag-est">計劃</span></h2><p>${esc(rp.note)}</p></div>
-    ${(rp.diagrams || []).length ? `<div class="route-diagrams">${rp.diagrams.map(dg => `<figure class="card route-diagram">
-      <a href="${esc(dg.src)}" target="_blank" rel="noopener" aria-label="開新分頁檢視原圖"><img src="${esc(dg.src)}" width="${dg.width}" height="${dg.height}" alt="${esc(dg.alt)}" loading="lazy" decoding="async"></a>
-      <figcaption class="hint">${esc(dg.caption)}</figcaption>
-    </figure>`).join('')}</div>` : ''}
+    ${(rp.diagrams || []).length ? `<div class="card route-carousel">
+      <div class="carousel" id="routeCarousel" role="region" aria-roledescription="carousel" aria-label="交通參考圖及時刻表">
+        <div class="carousel-track" id="rcTrack">
+          ${rp.diagrams.map((dg, i) => `<button class="carousel-slide" type="button" data-route-lb="${i}" aria-label="放大：${esc(dg.title)}"${i ? ' tabindex="-1"' : ''}>
+            <img src="${esc(dg.src)}" width="${dg.width}" height="${dg.height}" alt="${esc(dg.alt)}"${i ? ' loading="lazy"' : ''} decoding="async"></button>`).join('')}
+        </div>
+        <button class="carousel-arrow carousel-prev" type="button" id="rcPrev" aria-label="上一張"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><polyline points="15 18 9 12 15 6"/></svg></button>
+        <button class="carousel-arrow carousel-next" type="button" id="rcNext" aria-label="下一張"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><polyline points="9 18 15 12 9 6"/></svg></button>
+        <div class="carousel-footer">
+          <div class="carousel-dots" id="rcDots">${rp.diagrams.map((dg, i) => `<button type="button" aria-label="第 ${i + 1} 張：${esc(dg.title)}"></button>`).join('')}</div>
+          <p class="carousel-caption" id="rcTitle"></p>
+          <span class="carousel-counter" id="rcCounter"></span>
+        </div>
+      </div>
+      <p class="rc-remark hint" id="rcRemark" aria-live="polite"></p>
+    </div>` : ''}
     <div class="route-grid">${leg('去程', rp.outbound)}${leg('回程', rp.return)}</div>
     <div class="flight-extra">
       <article class="card note-card"><h3>雪場與住宿</h3><ul class="plain-list"><li>${esc(rp.local)}</li>
@@ -1542,6 +1558,51 @@ function initCarousel(R){
   go(0);
 }
 
+/* ===== ROUTE CAROUSEL（交通參考圖及時刻表）===== */
+function initRouteCarousel(meta){
+  const list = (meta.routePlan && meta.routePlan.diagrams) || [];
+  const root = $('#routeCarousel');
+  if (!root || !list.length) return;
+  const track = $('#rcTrack'), slides = $$('.carousel-slide', track), dots = $$('#rcDots button');
+  const remark = dg => dg.sourceUrl
+    ? `資料來源：<a href="${esc(safeUrl(dg.sourceUrl))}" target="_blank" rel="noopener noreferrer">${esc(dg.sourceUrl)}</a>`
+    : esc(dg.caption || '');
+  let cur = 0;
+  const go = i => {
+    cur = (i + slides.length) % slides.length;
+    track.style.transform = `translateX(-${cur * 100}%)`;
+    slides.forEach((s, j) => { s.tabIndex = j === cur ? 0 : -1; s.setAttribute('aria-hidden', String(j !== cur)); });
+    dots.forEach((d, j) => { d.classList.toggle('active', j === cur); d.setAttribute('aria-current', j === cur ? 'true' : 'false'); });
+    $('#rcTitle').textContent = list[cur].title;
+    $('#rcCounter').textContent = `${cur + 1} / ${slides.length}`;
+    $('#rcRemark').innerHTML = remark(list[cur]);
+  };
+  $('#rcPrev').addEventListener('click', () => go(cur - 1));
+  $('#rcNext').addEventListener('click', () => go(cur + 1));
+  dots.forEach((d, j) => d.addEventListener('click', () => go(j)));
+  root.addEventListener('keydown', e => {
+    if (e.key === 'ArrowLeft') { e.preventDefault(); go(cur - 1); }
+    if (e.key === 'ArrowRight') { e.preventDefault(); go(cur + 1); }
+  });
+  // 左右拉動切換（觸控及滑鼠）；拉動後不觸發放大
+  let sx = null, sy = null, swiped = false;
+  track.addEventListener('pointerdown', e => { sx = e.clientX; sy = e.clientY; swiped = false; });
+  track.addEventListener('pointerup', e => {
+    if (sx === null) return;
+    const dx = e.clientX - sx, dy = e.clientY - sy;
+    if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy)) { swiped = true; go(cur + (dx < 0 ? 1 : -1)); }
+    sx = sy = null;
+  });
+  track.addEventListener('pointercancel', () => { sx = sy = null; });
+  track.addEventListener('dragstart', e => e.preventDefault());
+  const items = list.map(dg => ({ full: dg.src, caption: dg.title, loadingText: '載入圖片…', errorText: '圖片載入失敗，請稍後再試。' }));
+  slides.forEach((s, j) => s.addEventListener('click', () => {
+    if (swiped) { swiped = false; return; }
+    LB.open(items, j);
+  }));
+  go(0);
+}
+
 /* ===== LOCATION MAP ===== */
 function initLocationMap(list){
   const box = $('#resortMap');
@@ -1651,14 +1712,14 @@ const LB = (() => {
     const it = items[idx];
     cap.textContent = `${it.caption}（${idx + 1} / ${items.length}）`;
     natW = 0; level.textContent = '';
-    loading.style.display = 'grid'; loading.textContent = '載入全清地圖…';
+    loading.style.display = 'grid'; loading.textContent = it.loadingText || '載入全清地圖…';
     img.style.visibility = 'hidden';
     img.onload = () => {
       natW = img.naturalWidth; natH = img.naturalHeight;
       img.style.width = natW + 'px'; img.style.height = natH + 'px';
       loading.style.display = 'none'; img.style.visibility = 'visible'; fit();
     };
-    img.onerror = () => { loading.textContent = '地圖載入失敗，請稍後再試。'; };
+    img.onerror = () => { loading.textContent = it.errorText || '地圖載入失敗，請稍後再試。'; };
     img.alt = it.caption;
     img.src = it.full;
   };

@@ -14,7 +14,7 @@
 - **上線**：GitHub → Settings → Pages → 選擇分支與 `/ (root)`
 - **更新數據**：只需修改 `data/resorts.json`，網頁自動更新
 - **核對費用**：[`docs/cost-fact-check.md`](docs/cost-fact-check.md)（逐項清單 + 官方連結）
-- **測試**：`node tests/site.test.js`（Playwright，674 項：數據核對、排序、預算計算、燈箱縮放、手機版、深色模式、後備地圖等），用法見檔案開頭
+- **測試**：`node tests/site.test.js`（Playwright，703 項：數據核對、排序、預算計算、燈箱縮放、手機版、深色模式、後備地圖等），用法見檔案開頭
 
 | 雪場 | skiresort | 官網 | 地圖 |
 |---|---|---|---|
@@ -75,6 +75,7 @@
 | | 13:20 | 到達成田辦理登機；15:20 HX609 起飛 | |
 
 - 路線參考圖：[`assets/route/narita-hakuba-fastest.webp`](assets/route/narita-hakuba-fastest.webp)（成田 → Skyliner → 上野 → 北陸新幹線 → 長野 → 巴士 → 白馬，全程約 4 小時 30 分；圖中新幹線 ¥8,040 為舊價）
+- 「栂池往返交通」頂部為輪播卡（左右拉動切換、點擊放大，備註跟隨切換）：2 張路線圖＋4 張時刻表（Skyliner、N'EX、北陸新幹線、Alpico；備註為資料來源 URL），圖片在 [`assets/route/`](assets/route/)
 - 交通方法參考圖：[`assets/route/tokyo-hakuba-5-ways.webp`](assets/route/tokyo-hakuba-5-ways.webp)（東京到白馬 5 種走法；本行程採用 ④ 新幹線＋Alpico 巴士）
 - 去程小計約 **¥19,360／人**，回程約 **¥16,680／人**（網站預算用每程 ¥16,380）
 - 錯過 20:30 尾班巴士：長野站坐的士或包車直達栂池（約 ¥25,000–35,000／車）

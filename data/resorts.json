@@ -509,14 +509,48 @@
           "width": 2322,
           "height": 908,
           "alt": "成田落地最快到白馬的路線：成田機場 → Skyliner 41 分 ¥2,580 → 京成上野 → 步行過馬路 → JR 上野 → 北陸新幹線 78 分 ¥8,040 → 長野 → 巴士／租車約 70 分 ¥3,500 → 白馬；全程約 4 小時 30 分",
-          "caption": "直觀參考：成田 → Skyliner → 上野（步行轉 JR）→ 北陸新幹線 → 長野 → 巴士 → 白馬，全程約 4 小時 30 分。圖中新幹線 ¥8,040 應為舊價，網站預算按 3/4 指定席 ¥10,280；巴士終點為白馬八方，到栂池仍需轉的士。"
+          "caption": "直觀參考：成田 → Skyliner → 上野（步行轉 JR）→ 北陸新幹線 → 長野 → 巴士 → 白馬，全程約 4 小時 30 分。圖中新幹線 ¥8,040 應為舊價，網站預算按 3/4 指定席 ¥10,280；巴士終點為白馬八方，到栂池仍需轉的士。",
+          "title": "成田落地，最快到白馬的路線"
         },
         {
           "src": "assets/route/tokyo-hakuba-5-ways.webp",
           "width": 2462,
           "height": 1189,
           "alt": "從東京到白馬 5 種走法：① 機場直達巴士 白天班 5 小時 45 分起 ¥14,190 起；② 新宿高速巴士 約 5 小時 15 分 ¥6,400 起；③ JR 特急 Azusa 最快 3 小時 40 分 ¥8,270；④ Skyliner 41 分 ¥2,580＋北陸新幹線約 80 分 ¥8,040 起＋Alpico 巴士約 70 分 ¥3,500 起；⑤ 長野租車自駕約 1 小時",
-          "caption": "交通方法參考：東京到白馬 5 種走法。本行程採用 ④ 新幹線＋Alpico 巴士（到達日方案 B）；① 機場直達巴士按 KKday 實價 HK$628（≈ ¥12,610，方案 D）；新幹線網站以 3/4 指定席 ¥10,280 計；⑤ 雪地自駕需國際車牌及雪地駕駛經驗，不建議。"
+          "caption": "交通方法參考：東京到白馬 5 種走法。本行程採用 ④ 新幹線＋Alpico 巴士（到達日方案 B）；① 機場直達巴士按 KKday 實價 HK$628（≈ ¥12,610，方案 D）；新幹線網站以 3/4 指定席 ¥10,280 計；⑤ 雪地自駕需國際車牌及雪地駕駛經驗，不建議。",
+          "title": "從東京到白馬：5 種走法"
+        },
+        {
+          "src": "assets/route/tt-skyliner.webp",
+          "width": 450,
+          "height": 1184,
+          "title": "時刻表：Skyliner 成田機場 → 京成上野",
+          "alt": "Skyliner 時刻表：成田機場 T1／T2・T3 開車，到日暮里、京成上野時間",
+          "sourceUrl": "https://www.keisei.co.jp/keisei/tetudou/skyliner/tc/traffic/skyliner_1125.php"
+        },
+        {
+          "src": "assets/route/tt-nex.webp",
+          "width": 894,
+          "height": 1148,
+          "title": "時刻表：N'EX 成田機場 → 東京（3/4，13:00 後）",
+          "alt": "N'EX 3/4 成田機場 → 東京時刻表，指定席 ¥4,970",
+          "sourceUrl": "https://japantravel.navitime.com/zh-tw/booking/jr/search/?departure=00004637&arrival=00006668&date=20270304&time=13:00"
+        },
+        {
+          "src": "assets/route/tt-hokuriku-shinkansen.webp",
+          "width": 918,
+          "height": 1252,
+          "title": "時刻表：北陸新幹線 東京 → 長野（3/4，15:00 後）",
+          "alt": "北陸新幹線 3/4 東京 → 長野時刻表，自由席 ¥9,750、指定席 ¥10,280",
+          "sourceUrl": "https://japantravel.navitime.com/zh-tw/booking/jr/search?departure=00006668&arrival=00006275&date=20270304&time=15:00"
+        },
+        {
+          "src": "assets/route/tt-alpico-nagano-hakuba.webp",
+          "width": 1255,
+          "height": 1117,
+          "title": "時刻表：Alpico 長野 → 白馬（2026/12/12–2027/3/26，現場購票）",
+          "alt": "Alpico 長野站東口 → 白馬八方巴士總站冬季時刻表（現場購票），尾班 20:30",
+          "sourceUrl": "https://visit-nagano.alpico.co.jp/zh-hant/timetable/hakuba-nagano-winter"
         }
       ]
     },
