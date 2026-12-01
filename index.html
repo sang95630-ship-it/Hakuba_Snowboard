@@ -242,6 +242,7 @@ h1{font-size:var(--text-2xl)}
 #trk .trk-person[aria-pressed="true"]{border-color:var(--color-primary);background:var(--soft);color:var(--color-primary);box-shadow:0 0 0 1px var(--color-primary) inset}
 #trk .bp{margin-top:.8rem;padding:.75rem;border:1px solid var(--color-border);border-radius:12px;background:var(--color-surface-offset)}
 #trk .bp-head{display:flex;justify-content:space-between;align-items:center;gap:.5rem}
+#trk .bp-links{display:inline-flex;gap:.7rem;flex-wrap:wrap;justify-content:flex-end}
 #trk .bp-maps{font-size:.82rem;color:var(--color-primary);font-weight:600;min-height:32px;display:inline-flex;align-items:center}
 #trk .bp-name{font-weight:700;margin-top:.15rem}
 #trk .bp-media{display:grid;grid-template-columns:1fr 1fr;gap:.5rem;margin:.55rem 0}
@@ -432,6 +433,8 @@ th[aria-sort="ascending"] .arrow,th[aria-sort="descending"] .arrow{opacity:1;col
 .f-companion{border-style:dashed}
 .f-air{margin:-.2rem 0 .2rem}
 .arrival-companion{margin-bottom:var(--space-4);border-style:dashed}
+.arrival-restaurant{margin-bottom:var(--space-4)}
+.arrival-restaurant h3{font-size:var(--text-lg)}
 .arrival-companion h3{font-size:var(--text-lg)}
 .route-carousel{padding:var(--space-3);margin-bottom:var(--space-4)}
 .route-carousel .carousel{border-radius:var(--radius-lg)}
@@ -879,6 +882,16 @@ function arrivalHTML(meta){
     <div id="arrPanelTrack" role="tabpanel" aria-labelledby="arrTabTrack" hidden><div id="trk"></div></div>` : ''}
     <div id="arrPanelPlans" role="tabpanel" aria-labelledby="arrTabPlans">
     <article class="card arrival-common"><h3>共同部分（方案 A–C）</h3>${steps(a.common)}</article>
+    ${a.restaurant ? `<article class="card arrival-restaurant" id="arrRestaurant">
+      <div class="bk-head"><h3>🍖 燒肉店：${esc(a.restaurant.nameZh)}</h3><span class="pill">${esc(a.restaurant.status)}</span></div>
+      <ul class="plain-list">
+        <li><strong>預約</strong>：3/4 ${esc(a.restaurant.reserve)} · ${esc(a.restaurant.hours)}</li>
+        <li><strong>地址</strong>：${esc(a.restaurant.address)}（${esc(a.restaurant.name)}）</li>
+        <li><strong>套餐</strong>：${esc(a.restaurant.course)}</li>
+        <li><strong>評分</strong>：${esc(a.restaurant.rating)} · 電話 <a href="tel:${esc(a.restaurant.phone.replace(/[^+\d]/g, ''))}">${esc(a.restaurant.phone)}</a></li>
+      </ul>
+      <div class="link-row">${extLink(a.restaurant.tabelog, 'Tabelog 預約頁', 'btn')}</div>
+    </article>` : ''}
     ${a.companion ? `<article class="card arrival-companion" id="arrCompanion"><h3>👤 ${esc(a.companion.title)}</h3>${steps(a.companion.steps)}
       <div class="info-box"><div class="label">同行者延誤時的最遲限制</div><ul class="plain-list">${a.companion.limits.map(x => `<li>${esc(x)}</li>`).join('')}</ul></div></article>` : ''}
     <div class="plan-grid">${a.plans.map(p => `<article class="card plan-card${p.recommended ? ' is-rec' : ''}" data-plan="${esc(p.id)}">
@@ -1782,11 +1795,15 @@ function initTracker(cfg){
       <b>${x.dep} → ${x.arr}</b><br><span class="small muted">${esc(x.name)}${x.note ? '・' + esc(x.note) : ''}・緩衝 ${x.slack} 分</span></button>`).join('')}</div>` : '';
   }
   function pointHTML(st){
-    const key = (cfg.stepPoint || {})[st.id], pt = key && (cfg.points || {})[key];
+    const keys = [].concat((cfg.stepPoint || {})[st.id] || []);
+    return keys.map((key, i) => pointBox(st, key, i)).join('');
+  }
+  function pointBox(st, key, i){
+    const pt = (cfg.points || {})[key];
     if (!pt) return '';
-    const next = key !== st.id;
+    const label = pt.label || (st.kind === 'ride' && i === 0 ? '📍 上車點' : '📍 下一個上車點');
     return `<div class="bp" data-point="${esc(key)}">
-      <div class="bp-head"><span class="lbl">📍 ${next ? '下一個上車點' : '上車點'}</span><a class="bp-maps" href="${esc(safeUrl(pt.maps))}" target="_blank" rel="noopener noreferrer">Google Maps ↗</a></div>
+      <div class="bp-head"><span class="lbl">${esc(label)}</span><span class="bp-links">${pt.link ? `<a class="bp-maps" href="${esc(safeUrl(pt.link))}" target="_blank" rel="noopener noreferrer">${esc(pt.linkLabel || '網頁 ↗')}</a>` : ''}<a class="bp-maps" href="${esc(safeUrl(pt.maps))}" target="_blank" rel="noopener noreferrer">Google Maps ↗</a></span></div>
       <div class="bp-name">${esc(pt.name)}</div>
       <div class="small muted">${esc(pt.board)}・${esc(pt.walk)}</div>
       <div class="bp-media">
@@ -1799,8 +1816,10 @@ function initTracker(cfg){
     </div>`;
   }
   function drawPointMap(){
-    const el = root.querySelector('.bp-map');
-    if (!el || !(window.L && typeof L.map === 'function')) { if (el) el.remove(); return; }
+    root.querySelectorAll('.bp-map').forEach(drawOne);
+  }
+  function drawOne(el){
+    if (!(window.L && typeof L.map === 'function')) { el.remove(); return; }
     const ll = [+el.dataset.lat, +el.dataset.lng];
     const m = L.map(el, { zoomControl: false, attributionControl: true, dragging: false, scrollWheelZoom: false, doubleClickZoom: false, boxZoom: false, keyboard: false, touchZoom: false, tap: false }).setView(ll, 16);
     m.attributionControl.setPrefix(false);

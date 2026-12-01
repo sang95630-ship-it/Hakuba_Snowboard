@@ -104,8 +104,14 @@ const yen = n => '¥' + Math.round(n).toLocaleString('en-US');
   ok(!atxt.includes('直達栂池（90'), '已移除不存在的長野→栂池直達巴士');
   ap.plans.forEach((pl, i) => ok(pl.steps.length > 0 && pl.book.length > 0, `方案 ${pl.id} 有步驟及預訂項目`));
 
+  // 燒肉店（暫定）
+  const rest = await page.textContent('#arrRestaurant');
+  for (const t of ['一心Tansuke 上野本店', '16:00（2 位）', '上野4-5-9', '100 分鐘放題', '¥6,578', '+81-3-5817-8623', '暫定']) ok(rest.includes(t), `燒肉店卡含「${t}」`);
+  eq(await page.locator('#arrRestaurant a[href^="https://tabelog.com"]').getAttribute('target'), '_blank', 'Tabelog 連結開新分頁');
+  eq(await page.locator('#arrRestaurant a[href^="tel:"]').getAttribute('href'), 'tel:+81358178623', '燒肉店電話可直接撥打');
+  ok((await page.textContent('#arrival .plan-card[data-plan="B"]')).includes('一心たん助'), '方案 B 列出燒肉店預約');
   const coArr = await page.textContent('#arrCompanion');
-  for (const t of ['UO848', '14:25', 'T2', '16:02', '16:43', '上野燒肉店會合', '16:40', '17:00', 'KAGAYAKI 515']) ok(coArr.includes(t), `到達日同行者路線含「${t}」`);
+  for (const t of ['UO848', '14:25', 'T2', '16:02', '16:43', '一心たん助 上野本店會合', '16:40', '17:00', 'KAGAYAKI 515']) ok(coArr.includes(t), `到達日同行者路線含「${t}」`);
   // ---- 到達日分頁：方案比較 / 即時追蹤 ----
   const at = data.meta.arrivalTracker;
   eq(await page.locator('#arrival .arr-tabs [role="tab"]').count(), 2, '到達日 2 個分頁');
@@ -119,9 +125,9 @@ const yen = n => '¥' + Math.round(n).toLocaleString('en-US');
   ok((await trk.locator('.focus .big').textContent()).includes('HX604'), '初始下一步為落地');
   eq((await page.textContent('#trkHotel')).trim(), '22:05', '初始預計到酒店 22:05');
   // 上車點：資訊、地圖、相片位
-  eq(await trk.locator('.focus .bp').getAttribute('data-point'), 'sky', '落地步驟顯示下一個上車點：成田機場站');
-  ok((await trk.locator('.focus .bp').textContent()).includes('下一個上車點'), '等待步驟標示「下一個上車點」');
-  ok((await trk.locator('.focus .bp').textContent()).includes('換票'), '成田機場站說明包括換票');
+  eq(await trk.locator('.focus .bp').first().getAttribute('data-point'), 'sky', '落地步驟顯示下一個上車點：成田機場站');
+  ok((await trk.locator('.focus .bp').first().textContent()).includes('下一個上車點'), '等待步驟標示「下一個上車點」');
+  ok((await trk.locator('.focus .bp').first().textContent()).includes('換票'), '成田機場站說明包括換票');
   eq(await trk.locator('.focus .bp-photo-empty').count(), 1, '預留相片位');
   ok((await trk.locator('.focus .bp-photo-empty').textContent()).includes('相片位'), '相片位文字');
   eq(await trk.locator('.focus .bp-maps').getAttribute('target'), '_blank', '上車點 Google Maps 開新分頁');
@@ -138,7 +144,12 @@ const yen = n => '¥' + Math.round(n).toLocaleString('en-US');
   await trk.locator('[data-lock="exit"]').click();
   ok((await trk.locator('.focus').textContent()).includes('14:59') && (await trk.locator('.focus').textContent()).includes('換票'), '預留換票時間：14:25 出大堂 → 14:59 Skyliner');
   eq((await trk.locator('.chip').first().textContent()).includes('14:59'), true, '最早可搭 14:59（14:39 已趕不上）');
-  eq(await trk.locator('.focus .bp').getAttribute('data-point'), 'sky', 'Skyliner 步驟顯示上車點');
+  eq(await trk.locator('.focus .bp').first().getAttribute('data-point'), 'sky', 'Skyliner 步驟顯示上車點');
+  eq(JSON.stringify(await trk.locator('.focus .bp').evaluateAll(x => x.map(e => e.dataset.point))), JSON.stringify(['sky', 'meal']), 'Skyliner 步驟同時顯示燒肉店');
+  ok((await trk.locator('.focus .bp[data-point="meal"]').textContent()).includes('燒肉店') && (await trk.locator('.focus .bp[data-point="meal"]').textContent()).includes('上野4-5-9'), '燒肉店方框有地址');
+  eq(await trk.locator('.focus .bp[data-point="meal"] a[href^="https://tabelog.com"]').count(), 1, '燒肉店方框有 Tabelog 連結');
+  await page.waitForFunction(() => document.querySelectorAll('#trk .focus .bp-map .leaflet-marker-icon').length === 2, null, { timeout: 5000 }).catch(() => {});
+  eq(await trk.locator('.focus .bp-map .leaflet-marker-icon').count(), 2, '兩個方框各有小地圖');
   await trk.locator('[data-back]').click();
   eq((await page.textContent('#trkProgress')).trim(), '1 / 7', '進度 1 / 7');
   // 上一步
@@ -180,7 +191,7 @@ const yen = n => '¥' + Math.round(n).toLocaleString('en-US');
   ok((await trk.locator('.mini li').nth(3).textContent()).includes('燒肉') && (await trk.locator('.mini li').nth(3).getAttribute('class')) === 'done', '燒肉起的共同步驟沿用已鎖定狀態');
   await trk.locator('[data-unlock="meal"]').click();
   ok((await trk.locator('.focus .big').textContent()).includes('UO848'), '同行者下一步為 UO848 落地');
-  eq(await trk.locator('.focus .bp').getAttribute('data-point'), 'sky2', '同行者上車點為空港第2ビル站');
+  eq(await trk.locator('.focus .bp').first().getAttribute('data-point'), 'sky2', '同行者上車點為空港第2ビル站');
   await trk.locator('[data-lock="co_land"]').click();
   await trk.locator('[data-lock="co_exit"]').click();
   const coChip = await trk.locator('.chip').first().textContent();
