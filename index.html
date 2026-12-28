@@ -702,7 +702,7 @@ function render(data){
     stayHTML(R),
     `</details>`
   ].join('');
-  $('#footer').innerHTML = `<p>資料整理：${esc(meta.compiled)} · 已購項目按收據；其他雪場雪票為 2025-26 季大人 1 日券 · 估算數字已標示「估算」。</p>
+  $('#footer').innerHTML = `<p>資料整理：${esc(meta.compiled)} · 已購項目按收據；其他雪場雪票為 2026-27 季大人 1 日券 · 估算數字已標示「估算」。</p>
     <p>來源：skiresort、各雪場官網、Hakuba Valley 官方、Alpico · 地圖 © OpenStreetMap contributors · 本站僅供參考，出發前請以官方公佈為準。</p>`;
 
   initCarousel(R);
@@ -771,8 +771,8 @@ function heroHTML(R, meta){
         <ul class="note-list">
           <li><strong>3/4</strong> 08:10 香港 T2 出發 → 13:20 成田 → 東京吃燒肉 → 晚上入住 ${esc(h.name || '酒店')}</li>
           <li><strong>3/5–3/8</strong> 栂池滑雪 4 天：已購早割 1 日券＋餐券，酒店步行到雪場</li>
-          <li><strong>3/9</strong> 約 07:30 由栂池出發 → 15:20 成田起飛 → 19:55 抵港</li>
-          <li>待辦：2/4 10:00 訂新幹線指定席；巴士時刻表公佈後預約；當地租借雪板</li>
+          <li><strong>3/9</strong> 07:40 由酒店坐的士 → 08:25 白馬站巴士 → 12:43 到成田 → 15:20 起飛 → 19:55 抵港</li>
+          <li>待辦：預約 Alpico 巴士（3/4 20:30、3/9 08:25）；2/4 及 2/9 10:00 訂去回程新幹線；預約去回程的士；當地租借雪板</li>
         </ul>
       </div>
     </div>
@@ -1085,7 +1085,7 @@ function compareHTML(){
       </table>
     </div>
     <div class="ratio-legend"><span class="b">初級</span><span class="m">中級</span><span class="a">高級</span></div>
-    <p class="table-hint">手機可左右滑動表格。雪票為 2025-26 季大人 1 日券窗口價，<strong>栂池除外：採用已購買的早割 1 日券＋餐券每張 ¥7,500</strong>；索道數與總運力以 skiresort 為準，詳見下方「索道與雪道長度」。</p>
+    <p class="table-hint">手機可左右滑動表格。雪票為 2026-27 季大人 1 日券正價（不計可退押金），<strong>栂池除外：採用已購買的早割 1 日券＋餐券每張 ¥7,500</strong>；索道數與總運力以 skiresort 為準，詳見下方「索道與雪道長度」。</p>
   </div>
 </section>`;
 }
@@ -1357,7 +1357,7 @@ function budgetHTML(R, meta){
             ${R.map(r => `<button type="button" data-fill="${esc(r.id)}">全部 ${esc(r.name)}</button>`).join('')}
           </div>
           <div class="day-list" id="dayList"></div>
-          <p class="hint">全山通票以 2025-26 季 ${yen(vp.adult1Day_2025_26)} 計；2026-27 季已公佈為 ${yen(vp.adult1Day_2026_27)}。${R.filter(r => r.ticket.priceType === 'purchased').map(r => `${esc(r.name)}按已購買的早割 1 日券＋餐券每張 ${yen(r.ticket.adult1Day)} 計。`).join('')}</p>
+          <p class="hint">全山通票以 2026-27 季 ${yen(vp.adult1Day_2026_27)} 計。${R.filter(r => r.ticket.priceType === 'purchased').map(r => `${esc(r.name)}按已購買的早割 1 日券＋餐券每張 ${yen(r.ticket.adult1Day)} 計。`).join('')}</p>
         </fieldset>
         <fieldset>
           <legend>住宿</legend>
@@ -1375,7 +1375,7 @@ function budgetHTML(R, meta){
             <div class="field"><label for="bShuttle">谷內接駁巴士（每日程數）</label><input id="bShuttle" type="number" min="0" max="10" step="1" value="${meta.routePlan ? 0 : 2}" inputmode="numeric"></div>
           </div>
           <ul class="leg-list" id="legList"></ul>
-          <p class="hint">${meta.routePlan ? '已預訂酒店在栂池滑雪場旁，預設不乘谷內接駁巴士（0 程）；如要轉場可自行加上。' : ''}接駁巴士 ${yen(c.localTransport.valleyShuttle.perRide)}／程；持全山通票當日免費。單場雪票是否免費乘搭，官方資料未明確，這裏按收費計。</p>
+          <p class="hint">${meta.routePlan ? '已預訂酒店在栂池滑雪場旁，預設不乘谷內接駁巴士（0 程）；如要轉場可自行加上。' : ''}接駁巴士 ${yen(c.localTransport.valleyShuttle.perRide)}／程；持全山通票的滑雪當日免費；車上不收現金，須網上預付或拍卡。</p>
         </fieldset>
         <fieldset>
           <legend>雪具租借</legend>
@@ -1405,7 +1405,7 @@ function budgetHTML(R, meta){
         <h3>預算結果</h3>
         <div id="resultRows"></div>
         <div id="passAdvice"></div>
-        <p class="rate-note">價格為 2025-26 季參考價；住宿、交通、租借屬估算，請以實際報價為準。</p>
+        <p class="rate-note">雪票為 2026-27 季價格；租借為 2025-26 季參考價；交通未計白馬 ⇄ 栂池的士（約 ¥5,000–7,000／車／程），請以實際報價為準。</p>
       </aside>
       <a class="budget-sticky" id="budgetSticky" href="#budgetResult" aria-label="查看預算明細"><span>總額</span><strong id="stickyJpy"></strong><span id="stickyHkd"></span><span class="go" aria-hidden="true">明細 ↓</span></a>
     </div>
@@ -1416,7 +1416,7 @@ function initBudget(R, meta){
   const MIN_PEOPLE = (meta.travelers && meta.travelers.min) || 1;
   const SHUTTLE_DEFAULT = meta.routePlan ? 0 : 2;   // 住栂池酒店可步行往返雪場
   const c = meta.costs, rt = c.rental;
-  const VALLEY = meta.valleyPass.adult1Day_2025_26;
+  const VALLEY = meta.valleyPass.adult1Day_2026_27;
   const shuttleFare = c.localTransport.valleyShuttle.perRide;
   const byId = Object.fromEntries(R.map(r => [r.id, r]));
   const el = id => document.getElementById(id);
@@ -1609,12 +1609,12 @@ function notesHTML(meta){
         <li>5 日全套租借（板 + 衣 + 頭盔）約 ${yen((rt.snowboardSet.perDayTypical + rt.wearSet.perDayTypical + rt.helmet.perDayTypical) * 5)}／人，比 5 日雪票更貴，建議預早網上預約。</li>
         <li>雪衣部分店舖按件計（每件約 ¥3,800／日）。</li></ul></article>
       <article class="card note-card"><h3>交通</h3><ul class="plain-list">
-        <li>Alpico 2025-26 季停辦成田機場直達巴士；機場直達只剩 Nagano Snow Shuttle 或包車。</li>
+        <li>機場直達巴士有 KKday SL105 及 Nagano Snow Shuttle（成田 T2 ⇄ 白馬站，2026-27 季只營運到 3/7，不涵蓋 3/9 回程）。</li>
         <li>岩岳、鹿島槍沒有長野直達巴士，需在白馬轉乘谷內接駁巴士。</li>
         <li>持全山通票當日可免費乘搭谷內接駁巴士。</li></ul></article>
       <article class="card note-card"><h3>雪票</h3><ul class="plain-list">
-        <li>預購較便宜：例如五竜網購比窗口平 ¥500；岩岳、栂池早鳥票比正價平約 19–28%。</li>
-        <li>2026-27 季單場雪票大多未公佈，本站暫用 2025-26 季價格。</li>
+        <li>預購較便宜：例如五竜網上首購比窗口平 ¥500；已購的栂池早割票（含餐券）每張 ¥7,500，比單日正價 ¥9,800 平約 23%。</li>
+        <li>單場雪票已按 2026-27 季官網價格更新。</li>
         <li>全山通票 2026-27 季 ${yen(meta.valleyPass.adult1Day_2026_27)}，覆蓋 10 個雪場。</li></ul></article>
       <article class="card note-card"><h3>數據說明</h3><ul class="plain-list">
         ${meta.notes.map(n => `<li>${esc(n)}</li>`).join('')}</ul></article>
