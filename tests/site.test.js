@@ -92,7 +92,7 @@ const yen = n => '¥' + Math.round(n).toLocaleString('en-US');
   for (const t of ['燒肉', '方案 A', '方案 B', '方案 C', '2/4 10:00', 'えきねっと', '20:30', '+81 261-72-5154', '計劃'])
     ok(atxt.includes(t), `到達日含「${t}」`);
   const extras = await page.$$eval('#arrival .plan-extra strong', x => x.map(e => e.textContent.trim()));
-  ok(extras[0].includes('¥6,000') && extras[1].includes('¥6,000') && extras[2].includes('¥30,000'), '方案 A／B 的士、C 包車額外交通估算');
+  ok(extras[0].includes('¥5,500') && extras[1].includes('¥5,500') && extras[2].includes('¥30,000'), '方案 A／B 的士、C 包車額外交通估算');
   const pb = page.locator('#arrival .plan-card[data-plan="B"]');
   ok(await pb.evaluate(el => el.classList.contains('is-rec')), '方案 B 為建議方案');
   const pbt = await pb.textContent();
@@ -218,8 +218,8 @@ const yen = n => '¥' + Math.round(n).toLocaleString('en-US');
   ok(await page.isVisible('#arrPanelPlans'), '方案比較重新顯示');
   // selected resort side panel
   const side = await page.textContent('#tsugaike .selected-side');
-  ok(side.includes('索道一覽（18 條）') && side.includes('29,300') && side.includes('17.9 km'), '栂池索道一覽');
-  eq(await page.locator('#tsugaike .sel-lifts svg.lift-icon').count(), 6, '栂池索道類型 5 種 + 輸送帶，皆有圖示');
+  ok(side.includes('索道一覽（16 條）') && side.includes('27,700') && side.includes('17 km'), '栂池索道一覽');
+  eq(await page.locator('#tsugaike .sel-lifts svg.lift-icon').count(), 7, '栂池索道類型 6 種 + 輸送帶，皆有圖示');
   // open the collapsed area for the rest of the desktop tests
   await page.click('#others > summary');
   await page.waitForTimeout(300);
@@ -262,14 +262,23 @@ const yen = n => '¥' + Math.round(n).toLocaleString('en-US');
   eq(await page.locator('#route .route-card').nth(0).locator('.route-step').count(), rp.outbound.steps.length, '去程步驟數');
   eq(await page.locator('#route .route-card').nth(1).locator('.route-step').count(), rp.return.steps.length, '回程步驟數');
   const rtxt = await page.textContent('#route');
-  for (const t of ['13:20', 'N\'EX', '北陸新幹線', '長野站東口', 'hareruya tsugaike', '15:00–23:00', '07:30–08:00', 'HX609 起飛', '19:55', '20:30', '計劃'])
+  for (const t of ['13:20', 'N\'EX', '北陸新幹線', '長野站東口', 'hareruya tsugaike', '15:00–23:00', '08:25', 'KAGAYAKI 506', '日暮里', '12:43', '07:57', 'HX609 起飛', '19:55', '20:30', '計劃'])
     ok(rtxt.includes(t), `路線含「${t}」`);
   const totals = await page.$$eval('#route .route-total strong', x => x.map(e => e.textContent.trim()));
-  eq(JSON.stringify(totals), JSON.stringify(['¥19,360', '¥16,680']), '去程 ¥19,360（Skyliner＋新幹線＋巴士＋的士）、回程 ¥16,680／人');
-  for (const t of ['Skyliner', '上野燒肉', 'HAKUTAKA 573', '白馬八方巴士總站', '的士 白馬八方 → 栂池', '¥2,580']) ok(rtxt.includes(t), `去程含「${t}」`);
+  ok(!rtxt.includes('07:30–08:00') && !rtxt.includes('¥10,280') && !rtxt.includes('¥4,970'), '已移除不存在的 07:30 班次及代訂加價票價');
+  const tmin = t => { const [h, mi] = t.replace('≈', '').split(':').map(Number); return h * 60 + mi; };
+  const rtimes = rp.return.steps.map(x => tmin(x.time));
+  ok(rtimes.every((v, i) => !i || v > rtimes[i - 1]), '回程時間順序正確');
+  ok(tmin('13:20') - tmin('12:43') >= 30, '回程到機場比起飛前 2 小時早 ≥ 30 分鐘');
+  for (const pk of data.meta.costs.transportPackages) {
+    const legs = pk.legs.map(id => data.meta.costs.transport.find(t => t.id === id).typical).reduce((x, y) => x + y, 0);
+    eq(pk.roundTripJPY || pk.typical, legs, `交通套餐 ${pk.id} = 分段合計`);
+  }
+  eq(JSON.stringify(totals), JSON.stringify(['¥16,740', '¥16,740']), '去程、回程各 ¥16,740／人（的士＋巴士＋新幹線＋Skyliner）');
+  for (const t of ['Skyliner', '上野燒肉', 'HAKUTAKA 573', '白馬八方巴士總站', '的士 白馬站／白馬八方 → 栂池', '¥2,580', '¥8,240', '預約制']) ok(rtxt.includes(t), `去程含「${t}」`);
   const icons = await page.$$eval('#route .route-card:first-child .route-icon', x => x.map(e => e.textContent));
   ok(icons.includes('🚕') && icons.includes('🍖'), '去程的士及燒肉圖示');
-  ok(rtxt.includes('¥3,800') && rtxt.includes('估算'), '長野→栂池 ¥3,800 標示估算');
+  ok(rtxt.includes('估算') && !rtxt.includes('¥3,800'), '的士車費標示估算；已移除趕不上的栂池直達巴士 ¥3,800');
   eq(await page.locator('#route .link-row a').count(), rp.sources.length, '路線來源連結');
   // 交通參考圖輪播（2 張路線圖 + 4 張時刻表）
   const dgList = rp.diagrams;
@@ -282,7 +291,7 @@ const yen = n => '¥' + Math.round(n).toLocaleString('en-US');
   const rcTitle = () => page.textContent('#rcTitle');
   const rcRemark = () => page.textContent('#rcRemark');
   eq(await rcTitle(), dgList[0].title, '第 1 張標題');
-  ok((await rcRemark()).includes('¥10,280'), '第 1 張備註：新幹線以 ¥10,280 計');
+  ok((await rcRemark()).includes('¥8,240'), '第 1 張備註：新幹線以 ¥8,240 計');
   eq((await page.textContent('#rcCounter')).trim(), '1 / 6', '計數 1 / 6');
   await rc.scrollIntoViewIfNeeded();
   await page.click('#rcNext');
@@ -361,6 +370,10 @@ const yen = n => '¥' + Math.round(n).toLocaleString('en-US');
     eq(row[9], r.access.fromHakubaStationMin + ' 分', `${r.name} 白馬站車程`);
     eq(row[10].length, r.beginnerScore, `${r.name} 星數`);
   });
+  // 2026-27 官方價格
+  const T27 = { 'happo-one': 9800, 'goryu-47': 9500, 'iwatake': 7500, 'tsugaike': 7500, 'kashimayari': 6200 };
+  data.resorts.forEach(r => { eq(r.ticket.adult1Day, T27[r.id], `${r.name} 2026-27 票價`); ok(!r.ticket.season.includes('2025-26'), `${r.name} 不再標示 2025-26`); });
+  const vs = data.meta.costs.localTransport.valleyShuttle; eq(vs.perRide + '/' + vs.child, '1000/500', '接駁巴士 ¥1,000／¥500');
   // ratio sums
   data.resorts.forEach(r => { const s = r.slopes.ratio; eq(s.beginner + s.intermediate + s.advanced, 100, `${r.name} 比例合計 100`); });
   data.resorts.forEach(r => { const k = r.slopes.km; ok(Math.abs(k.beginner + k.intermediate + k.advanced - r.slopes.totalKm) < 0.15, `${r.name} 分級 km 合計 ≈ 總長 (${(k.beginner + k.intermediate + k.advanced).toFixed(1)} vs ${r.slopes.totalKm})`); });
@@ -369,19 +382,19 @@ const yen = n => '¥' + Math.round(n).toLocaleString('en-US');
   eq((await page.locator('.stat-card').nth(0).locator('strong').textContent()).trim(), '栂池高原', 'Hero 雪場 = 栂池高原');
   // best highlights
   const bestTicket = await page.$$eval('#compareTable tbody tr td:nth-child(2).best', n => n.map(x => x.textContent));
-  eq(JSON.stringify(bestTicket), JSON.stringify(['¥5,900']), '最平雪票高亮只有鹿島槍');
+  eq(JSON.stringify(bestTicket), JSON.stringify(['¥6,200 ✓']), '最平雪票高亮只有鹿島槍');
 
   // ---------- 3. Sorting ----------
   console.log('\n[3] 表格排序');
   const colVals = async n => page.$$eval(`#compareTable tbody tr > :nth-child(${n})`, c => c.map(x => x.textContent.replace(/\s*✓$/, '').trim()));
   await page.click('[data-sort="ticket"]');
-  eq(JSON.stringify(await colVals(2)), JSON.stringify(['¥5,900', '¥7,000', '¥7,500', '¥8,400', '¥9,500']), '1 日券升序（栂池已購 ¥7,500）');
+  eq(JSON.stringify(await colVals(2)), JSON.stringify(['¥6,200', '¥7,500', '¥7,500', '¥9,500', '¥9,800']), '1 日券升序（栂池已購 ¥7,500）');
   eq(await page.getAttribute('th:has([data-sort="ticket"])', 'aria-sort'), 'ascending', 'aria-sort ascending');
   await page.click('[data-sort="ticket"]');
-  eq((await colVals(2))[0], '¥9,500', '再按變降序');
+  eq((await colVals(2))[0], '¥9,800', '再按變降序');
   await page.click('[data-sort="cap"]');
   const caps = await colVals(9);
-  eq(JSON.stringify(caps), JSON.stringify(['29,700', '29,300', '28,500', '14,600', '9,800']), '總運力降序（五竜 29,700 居首）');
+  eq(JSON.stringify(caps), JSON.stringify(['29,700', '28,500', '27,700', '14,600', '9,800']), '總運力降序（五竜 29,700 居首）');
   await page.click('[data-sort="cap"]');
   const caps2 = await colVals(9);
   eq(caps2[0], '9,800', '總運力升序首位 = 鹿島槍');
@@ -394,7 +407,7 @@ const yen = n => '¥' + Math.round(n).toLocaleString('en-US');
     'happo-one':  { total: 21, g: 1, c: 20, pm: 1, cap: 28500, km: null, types: { gondola6: 1, chair4hs: 5, chair3: 4, chair2: 11 } },
     'goryu-47':   { total: 19, g: 2, c: 17, pm: 1, cap: 29700, km: 15.9, types: { gondola8: 1, gondola6: 1, chair4hsb: 1, chair4hs: 3, chair4: 1, chair2hsb: 1, chair2: 11 } },
     'iwatake':    { total: 12, g: 1, c: 11, pm: 0, cap: 14600, km: 10.3, types: { gondola6: 1, chair4hs: 1, chair3: 1, chair2hs: 1, chair2: 7, chair1: 1 } },
-    'tsugaike':   { total: 18, g: 1, c: 17, pm: 1, cap: 29300, km: 17.9, types: { gondola6: 1, chair4hs: 9, chair3hs: 1, chair2hs: 2, chair2: 5 } },
+    'tsugaike':   { total: 16, g: 1, c: 15, pm: 1, cap: 27700, km: 17.0, types: { gondola6: 1, chair6hs: 1, chair4hs: 8, chair3hs: 1, chair2hs: 2, chair2: 3 } },
     'kashimayari':{ total: 8,  g: 0, c: 8,  pm: 0, cap: 9800,  km: 4.3,  types: { chair4: 3, chair2: 5 } }
   };
   for (const r of data.resorts) {
@@ -419,13 +432,13 @@ const yen = n => '¥' + Math.round(n).toLocaleString('en-US');
   ok(lrows[2][8].includes('存疑'), '岩岳雪道長度標示存疑');
   await page.click('#liftTable [data-sort="liftKm"]');
   const lk = await page.$$eval('#liftTable tbody tr > :nth-child(8)', c => c.map(x => x.textContent.trim()));
-  eq(JSON.stringify(lk), JSON.stringify(['17.9 km', '15.9 km', '10.3 km', '4.3 km', '未公開']), '索道總長降序，未公開排最後');
+  eq(JSON.stringify(lk), JSON.stringify(['17 km', '15.9 km', '10.3 km', '4.3 km', '未公開']), '索道總長降序，未公開排最後');
   await page.click('#liftTable [data-sort="liftKm"]');
   const lk2 = await page.$$eval('#liftTable tbody tr > :nth-child(8)', c => c.map(x => x.textContent.trim()));
   eq(lk2[4], '未公開', '升序時未公開仍排最後');
   // type matrix
   const typeRows = await page.$$eval('#liftTypeTable tbody tr[data-type]', trs => trs.map(tr => ({ key: tr.dataset.type, cells: [...tr.querySelectorAll('td')].map(td => td.textContent.trim()), svg: !!tr.querySelector('svg.lift-icon') })));
-  eq(typeRows.length, 12, '類型明細 11 種索道 + 輸送帶');
+  eq(typeRows.length, 13, '類型明細 12 種索道 + 輸送帶');
   ok(typeRows.every(t => t.svg), '每種類型都有圖示');
   for (const t of typeRows) {
     data.resorts.forEach((r, i) => {
@@ -451,34 +464,52 @@ const yen = n => '¥' + Math.round(n).toLocaleString('en-US');
   eq(await page.inputValue('#bRoomPrice'), '21560', '預設房價 = 已預訂酒店 ¥107,800 ÷ 5 晚');
   ok((await page.textContent('#roomHint')).includes('hareruya tsugaike') && (await page.textContent('#roomHint')).includes('¥107,800'), '住宿提示顯示已預訂酒店');
   eq(await page.inputValue('#bShuttle'), '0', '住栂池酒店：接駁巴士預設 0 程');
-  // default 2 人 4 日 5 晚: 52,000 + 107,800 + 65,520 + 94,000 + 機票 2×2485/0.0498
+  // default 2 人 4 日 5 晚: 52,000 + 107,800 + 66,960 + 94,000 + 機票 2×2485/0.0498
   eq(await page.inputValue('#bDays'), '4', '預設滑雪 4 日（按航班）');
-  eq(await total(), yen(60000 + 107800 + 65520 + 94000 + 2 * 2485 / 0.0498), '預設總額（含機票）');
-  eq(await total(), '¥427,119', '預設總額 ¥427,119');
-  eq((await page.textContent('#totalHkd')).trim(), 'HK$21,271', '預設總額 HKD（0.0498）');
-  ok((await page.textContent('#passAdvice')).includes('¥23,200'), '全山通票比較：目前便宜 ¥23,200');
+  eq(await total(), yen(60000 + 107800 + 66960 + 94000 + 2 * 2485 / 0.0498), '預設總額（含機票）');
+  eq(await total(), '¥428,559', '預設總額 ¥428,559');
+  eq((await page.textContent('#totalHkd')).trim(), 'HK$21,342', '預設總額 HKD（0.0498）');
+  ok((await page.textContent('#passAdvice')).includes('¥28,800'), '全山通票比較：目前便宜 ¥28,800');
   ok((await page.textContent('#dayList')).includes('¥7,500 已購'), '每日選單標示栂池已購價');
   const resText = await page.textContent('#resultRows');
-  ok(resText.includes('¥60,000') && resText.includes('¥107,800') && resText.includes('HK$5,368') && resText.includes('¥65,520') && resText.includes('¥94,000'), '四項小計正確');
+  ok(resText.includes('¥60,000') && resText.includes('¥107,800') && resText.includes('HK$5,368') && resText.includes('¥66,960') && resText.includes('¥94,000'), '四項小計正確');
   ok(resText.includes('接駁巴士 ¥0'), '接駁巴士 ¥0');
   ok(resText.includes('HK$4,970') && resText.includes('HK$2,485 × 2 人'), '機票 HK$2,485 × 2 = HK$4,970');
-  ok(resText.includes('每人平均 ¥213,560'), '每人平均');
+  ok(resText.includes('每人平均 ¥214,280'), '每人平均');
   ok(resText.includes('每人 ¥30,000'), '雪票每人 ¥7,500 × 4 = 已購 ¥60,000 ÷ 2');
   const withFlight = await total();
   await page.uncheck('#bFlight');
-  eq(await total(), yen(60000 + 107800 + 65520 + 94000), '取消機票後總額');
+  eq(await total(), yen(60000 + 107800 + 66960 + 94000), '取消機票後總額');
   ok(!(await page.textContent('#resultRows')).includes('機票'), '取消後不顯示機票行');
   await page.check('#bFlight');
   eq(await total(), withFlight, '重新勾選機票');
-  ok(resText.includes('往返 ¥16,380 × 2 程'), '交通按成田鐵路 ¥16,380／程');
+  ok(resText.includes('往返 ¥13,990 × 2 程'), '交通按成田鐵路 ¥13,990／程');
   eq(await page.locator('#legList li').count(), 3, '交通分段 3 段');
   const legTxt = await page.textContent('#legList');
-  ok(legTxt.includes('¥2,600') && legTxt.includes('¥10,280') && legTxt.includes('¥3,500'), '分段價錢 2,600 / 10,280 / 3,500');
+  ok(legTxt.includes('¥2,250') && legTxt.includes('¥8,240') && legTxt.includes('¥3,500'), '分段價錢 2,250 / 8,240 / 3,500');
   eq(await page.locator('#legList a').count(), 3, '分段均有來源連結');
   await page.selectOption('#bRoute', 'kkday-bus-rail');
-  ok((await page.textContent('#resultRows')).includes('往返 ¥28,990 × 2 人 = ¥57,980'), 'KKday 去程＋鐵路回程 ¥28,990／人');
+  ok((await page.textContent('#resultRows')).includes('往返 ¥26,660 × 2 人 = ¥53,320'), 'KKday 去程＋鐵路回程 ¥26,660／人');
   eq(await page.locator('#legList li').count(), 4, 'KKday 方案分段 4 段');
-  ok((await page.textContent('#bRoute')).includes('¥28,990／來回'), '選項顯示來回價');
+  ok((await page.textContent('#bRoute')).includes('¥26,660／來回'), '選項顯示來回價');
+  ok(resText.includes('的士 ¥5,500 × 2 程 × 1 車 = ¥11,000'), '的士計入交通');
+  const toN = x => +x.replace(/[^\d]/g, '');
+  await page.selectOption('#bRoute', 'narita-rail');
+  const tx0 = toN(await total());
+  await page.fill('#bTaxi', '0');
+  eq(tx0 - toN(await total()), 11000, '的士填 0 → 總額減 ¥11,000');
+  await page.fill('#bTaxi', '5500');
+  await page.fill('#bPeople', '5');
+  ok((await page.textContent('#resultRows')).includes('× 2 程 × 2 車 = ¥22,000'), '5 人需 2 車');
+  await page.fill('#bPeople', '2');
+  await page.selectOption('#bBase', 'happo-one');
+  ok(!(await page.textContent('#resultRows')).includes('的士'), '不住栂池時不計的士');
+  await page.selectOption('#bBase', 'tsugaike');
+  eq(toN(await total()), tx0, '還原後總額不變');
+  await page.selectOption('#bRoute', 'kkday-bus-rail');
+  ok((await page.textContent('#resultRows')).includes('× 1 程 × 1 車 = ¥5,500'), 'KKday 直達栂池：只計回程的士');
+  await page.selectOption('#bRoute', 'narita-nex-rail');
+  ok((await page.textContent('#resultRows')).includes('往返 ¥15,090 × 2 程'), "N'EX 方案 ¥3,140 + ¥8,450 + ¥3,500 = ¥15,090");
   await page.selectOption('#bRoute', 'airport');
   ok((await page.textContent('#resultRows')).includes('往返 ¥11,000 × 2 程'), '切換機場接駁');
   await page.selectOption('#bRoute', 'narita-rail');
@@ -486,11 +517,11 @@ const yen = n => '¥' + Math.round(n).toLocaleString('en-US');
   await page.fill('#bPeople', '3'); await page.dispatchEvent('#bPeople', 'input');
   eq(await page.inputValue('#bRooms'), '2', '3 人自動 2 房');
   eq(await page.inputValue('#bRentPeople'), '3', '租借人數跟隨');
-  // ticket 7500*4*3; lodging 21560*2*5; transport 16380*2*3（接駁 0）; rental (46000+1000)*3
-  eq(await total(), yen(90000 + 215600 + 98280 + 141000 + 3 * 2485 / 0.0498), '3 人總額（含機票）');
+  // ticket 7500*4*3; lodging 21560*2*5; transport 13990*2*3（接駁 0）; rental (46000+1000)*3
+  eq(await total(), yen(90000 + 215600 + 83940 + 11000 + 141000 + 3 * 2485 / 0.0498), '3 人總額（含機票）');
 
   await page.click('[data-fill="valley"]');
-  eq(await total(), yen(124800 + 215600 + 98280 + 141000 + 3 * 2485 / 0.0498), '全山通票總額（接駁免費）');
+  eq(await total(), yen(133200 + 215600 + 83940 + 11000 + 141000 + 3 * 2485 / 0.0498), '全山通票總額（接駁免費）');
   ok((await page.textContent('#passAdvice')).includes('已全部使用全山通票'), '全山通票提示');
 
   await page.fill('#bDays', '3'); await page.dispatchEvent('#bDays', 'input');
@@ -500,7 +531,7 @@ const yen = n => '¥' + Math.round(n).toLocaleString('en-US');
   eq(await page.inputValue('#dayList select[data-day="6"]'), 'valley', '新增日子沿用最後選擇');
 
   await page.selectOption('#dayList select[data-day="0"]', 'kashimayari');
-  ok((await page.textContent('#resultRows')).includes('每人 ' + yen(10400 * 6 + 5900)), '單日改雪場後雪票重算');
+  ok((await page.textContent('#resultRows')).includes('每人 ' + yen(11100 * 6 + 6200)), '單日改雪場後雪票重算');
 
   await page.click('[data-fill="happo-one"]');
   eq(await page.inputValue('#bBase'), 'happo-one', '快速設定同步住宿區');
