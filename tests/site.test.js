@@ -303,7 +303,7 @@ const yen = n => '¥' + Math.round(n).toLocaleString('en-US');
   eq(dgList.length, 6, '輪播共 6 張（2 張路線圖 + 4 張時刻表）');
   eq(await page.locator('#route figure').count(), 0, '舊並排圖已改為輪播');
   // 時刻表並列比較（電腦版）
-  const tt = page.locator('#ttBoard'), bd = data.meta.routePlan.board, ttTables = data.meta.arrivalTracker.tables;
+  const tt = page.locator('#ttBoard [data-pane="0"]'), bd = data.meta.routePlan.board, ttTables = data.meta.arrivalTracker.tables;
   eq(await tt.locator('.tt-col').count(), 3, '時刻表並列 3 欄');
   ok(await tt.isVisible(), '電腦版顯示時刻表並列');
   const tops = await tt.locator('.tt-shot').evaluateAll(e => e.map(x => x.getBoundingClientRect().top));
@@ -327,6 +327,30 @@ const yen = n => '¥' + Math.round(n).toLocaleString('en-US');
   ok(await page.locator('#lightbox').isVisible(), '撳裁剪圖開啟原圖');
   ok((await page.locator('#lbCaption').textContent()).includes('北陸新幹線'), '原圖為新幹線時刻表');
   await page.keyboard.press('Escape');
+  // 回程並列
+  const tr = page.locator('#ttBoard [data-pane="1"]'), br = data.meta.routePlan.boardReturn;
+  ok(!(await tr.isVisible()), '預設只顯示去程');
+  await page.locator('[data-tt-tab="1"]').click();
+  ok(await tr.isVisible() && !(await tt.isVisible()), '切換到回程');
+  eq(await tr.locator('.tt-col').count(), 3, '回程並列 3 欄');
+  eq(await tr.locator('.tt-pic').count(), 4, '回程 4 張裁剪圖');
+  const mins = s => { const m = s.match(/(\d+):(\d+)/); return m[1] * 60 + +m[2]; };
+  for (const pl of br.plans) {
+    const [, busA] = pl.bus.split(' → '), [shD, shA] = pl.shin.split(' → '), [skD, skA] = pl.sky.split(' → ');
+    eq(mins(shD) - mins(busA), parseInt(pl.wait, 10), `回程${pl.name}：長野候車時間正確`);
+    ok(mins(skD) - mins(shA) >= 25, `回程${pl.name}：上野轉日暮里至少 25 分鐘`);
+    const sp = 15 * 60 + 20 - mins(skA);
+    eq(pl.spare, `${Math.floor(sp / 60)} 小時 ${sp % 60} 分`, `回程${pl.name}：起飛前餘裕正確`);
+  }
+  const mainSteps = rp.return.steps.map(s => s.time);
+  for (const t of ['07:40', '08:25', '10:14', '12:05', '12:43']) ok(mainSteps.includes(t) && JSON.stringify(br.plans[0]).includes(t), `回程首選 ${t} 與行程一致`);
+  await tr.locator('[data-tt="1"]').click();
+  eq(await tr.locator('.tt-tag:not(.tt-off)').count(), 5, '只看回程首選：5 個高亮');
+  await tr.locator('[data-tt="1"]').click();
+  await tr.locator('.tt-pic').first().click();
+  ok(await page.locator('#lightbox').isVisible(), '撳回程圖開啟完整時刻表');
+  await page.keyboard.press('Escape');
+  await page.locator('[data-tt-tab="0"]').click();
   const rc = page.locator('#routeCarousel');
   eq(await rc.locator('.carousel-slide').count(), 6, '輪播 6 張卡');
   eq(JSON.stringify(await rc.locator('.carousel-slide img').evaluateAll(x => x.map(e => e.getAttribute('src')))), JSON.stringify(dgList.map(d => d.src)), '輪播圖片次序');

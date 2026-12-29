@@ -888,6 +888,287 @@
               "下車後轉的士約 20 分鐘到酒店；酒店 23:00 截止入住。"
             ]
           }
+        ],
+        "tab": "去程 04/03",
+        "heads": [
+          [
+            "sky",
+            "Skyliner"
+          ],
+          [
+            "meal",
+            "燒肉"
+          ],
+          [
+            "shin",
+            "新幹線（上野開）"
+          ],
+          [
+            "wait",
+            "長野候車"
+          ],
+          [
+            "bus",
+            "巴士（到白馬八方）"
+          ],
+          [
+            "hotel",
+            "到酒店"
+          ]
+        ]
+      },
+      "boardReturn": {
+        "tab": "回程 09/03",
+        "title": "時刻表並列比較（回程 09/03）",
+        "note": "按乘車次序由左至右，目標是 15:20 起飛的 HX609。圖片只保留相關時段及車站；撳圖可看完整時刻表。",
+        "heads": [
+          [
+            "taxi",
+            "的士離開酒店"
+          ],
+          [
+            "bus",
+            "巴士到長野"
+          ],
+          [
+            "wait",
+            "長野候車"
+          ],
+          [
+            "shin",
+            "新幹線（到上野）"
+          ],
+          [
+            "sky",
+            "Skyliner（日暮里 → T1）"
+          ],
+          [
+            "spare",
+            "起飛前餘裕"
+          ]
+        ],
+        "plans": [
+          {
+            "id": "1",
+            "name": "首選（白馬站上車）",
+            "taxi": "07:40",
+            "bus": "08:25 → 09:35",
+            "wait": "39 分鐘",
+            "shin": "10:14 → 11:30",
+            "sky": "12:05 → 12:43",
+            "spare": "2 小時 37 分"
+          },
+          {
+            "id": "2",
+            "name": "後備（白馬八方）",
+            "taxi": "≈07:20",
+            "bus": "08:10 → 09:20",
+            "wait": "27 分鐘",
+            "shin": "09:47 → 11:15",
+            "sky": "11:42 → 12:27",
+            "spare": "2 小時 53 分"
+          },
+          {
+            "id": "3",
+            "name": "最遲（白馬八方）",
+            "taxi": "≈08:20",
+            "bus": "09:10 → 10:20",
+            "wait": "26 分鐘",
+            "shin": "10:46 → ≈12:14",
+            "sky": "12:42 → 13:28",
+            "spare": "1 小時 52 分"
+          }
+        ],
+        "columns": [
+          {
+            "key": "bus",
+            "title": "① Alpico 巴士 白馬 → 長野",
+            "sub": "到長野後至少預留 15 分鐘轉新幹線",
+            "shots": [
+              {
+                "cap": "預約制（首選，保證有座）",
+                "img": {
+                  "src": "assets/route/crop-ret-alpico-reserved.webp",
+                  "width": 542,
+                  "height": 351
+                },
+                "full": "assets/route/tt-ret-alpico-reserved.webp",
+                "alt": "Alpico 預約制巴士往長野：白馬站前 8:25、9:25、10:20 開；栂池高原 9:50 開",
+                "axis": "col",
+                "head": 0,
+                "marks": [
+                  {
+                    "plan": "1",
+                    "tone": "main",
+                    "label": "首選",
+                    "x": [
+                      226,
+                      331
+                    ]
+                  },
+                  {
+                    "plan": "",
+                    "tone": "warn",
+                    "label": "只剩 11 分",
+                    "x": [
+                      331,
+                      436
+                    ]
+                  },
+                  {
+                    "plan": "",
+                    "tone": "warn",
+                    "label": "太遲",
+                    "x": [
+                      436,
+                      541
+                    ]
+                  }
+                ]
+              },
+              {
+                "cap": "現場購票（先到先得，不停白馬站）",
+                "img": {
+                  "src": "assets/route/crop-ret-alpico-walkup.webp",
+                  "width": 542,
+                  "height": 351
+                },
+                "full": "assets/route/tt-ret-alpico-walkup.webp",
+                "alt": "Alpico 現場購票巴士往長野：白馬八方 8:10、9:10、10:10 開",
+                "axis": "col",
+                "head": 0,
+                "marks": [
+                  {
+                    "plan": "2",
+                    "tone": "alt",
+                    "label": "後備",
+                    "x": [
+                      226,
+                      331
+                    ]
+                  },
+                  {
+                    "plan": "3",
+                    "tone": "warn",
+                    "label": "最遲",
+                    "x": [
+                      331,
+                      436
+                    ]
+                  },
+                  {
+                    "plan": "",
+                    "tone": "warn",
+                    "label": "太遲",
+                    "x": [
+                      436,
+                      541
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "key": "shin",
+            "title": "② 北陸新幹線 長野 → 上野",
+            "sub": "圖中為到東京時間；上野早約 6 分鐘到，見右方標示",
+            "img": {
+              "src": "assets/route/crop-ret-shinkansen.webp",
+              "width": 578,
+              "height": 672
+            },
+            "full": "assets/route/crop-ret-shinkansen.webp",
+            "alt": "北陸新幹線 09/03 長野 09:17 至 11:28 開車，到東京時間",
+            "axis": "row",
+            "head": 84,
+            "size": 84,
+            "marks": [
+              {
+                "plan": "2",
+                "tone": "alt",
+                "label": "後備 · 上野 11:15",
+                "row": 2
+              },
+              {
+                "plan": "1",
+                "tone": "main",
+                "label": "首選 · 上野 11:30",
+                "row": 3
+              },
+              {
+                "plan": "3",
+                "tone": "warn",
+                "label": "最遲 · 上野 ≈12:14",
+                "row": 4
+              }
+            ],
+            "extra": [
+              "此表按 NAVITIME 09/03 班次資料**重新排版**，並非原圖。",
+              "在上野轉 JR 到日暮里約 4 分鐘；用紙本車票不用另付車費。"
+            ]
+          },
+          {
+            "key": "sky",
+            "title": "③ Skyliner 日暮里 → 成田",
+            "sub": "HX609 在 T1 登機，坐到終點站；T1 是最右一欄",
+            "img": {
+              "src": "assets/route/crop-ret-skyliner.webp",
+              "width": 443,
+              "height": 489
+            },
+            "full": "assets/route/tt-ret-skyliner.webp",
+            "alt": "Skyliner 平日往成田時刻表裁剪：日暮里 11:05 至 13:05 開車，到成田 T2・T3 及 T1 時間",
+            "axis": "row",
+            "head": 138,
+            "size": 49.875,
+            "marks": [
+              {
+                "plan": "12",
+                "tone": "alt",
+                "label": "後備／趕得及可搭",
+                "row": 2,
+                "cell": [
+                  91,
+                  208
+                ]
+              },
+              {
+                "plan": "1",
+                "tone": "main",
+                "label": "首選 · 12:43 到",
+                "row": 3,
+                "cell": [
+                  91,
+                  208
+                ]
+              },
+              {
+                "plan": "1",
+                "tone": "alt",
+                "label": "首選稍遲",
+                "row": 4,
+                "cell": [
+                  91,
+                  208
+                ]
+              },
+              {
+                "plan": "3",
+                "tone": "warn",
+                "label": "最遲 · 13:28 到",
+                "row": 5,
+                "cell": [
+                  91,
+                  208
+                ]
+              }
+            ],
+            "extra": [
+              "回程票在去程換票時一併換好。",
+              "09/03 是週二，圖中為**平日**時刻表。"
+            ]
+          }
         ]
       }
     },

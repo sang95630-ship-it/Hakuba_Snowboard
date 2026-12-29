@@ -465,6 +465,9 @@ th[aria-sort="ascending"] .arrow,th[aria-sort="descending"] .arrow{opacity:1;col
 .tt-ctags .tt-tag{height:1.6rem;top:0;right:auto;width:auto;justify-content:center;padding:0;border-radius:0 0 .35rem .35rem}
 .tone-main{--tone:var(--t-main)}.tone-alt{--tone:#a86200}.tone-mate{--tone:var(--t-mate)}.tone-warn{--tone:var(--t-warn)}
 .tt-off{opacity:.12}
+.tt-tabs{margin-bottom:var(--space-4)}
+.tt-cap{font-size:var(--text-sm);font-weight:700;margin-bottom:.3rem}
+.tt-ctags+.tt-cap,.tt-shot+.tt-cap{margin-top:.6rem}
 .tt-legend{display:flex;flex-wrap:wrap;gap:.3rem 1rem;font-size:var(--text-sm);color:var(--color-text-muted)}
 .tt-legend i{display:inline-block;width:.8rem;height:.8rem;border-radius:.2rem;background:var(--tone);margin-right:.35rem;vertical-align:-.08rem}
 .tt-extra{margin-top:var(--space-3);font-size:var(--text-sm)}
@@ -1111,7 +1114,7 @@ function routeHTML(meta){
     <div class="section-head"><h2>栂池往返交通 <span class="tag-est">計劃</span></h2><p>去程按已選的方案 B；車票為 JR 官方價，班次按 2026-27 冬季時刻表。</p></div>
     <div class="arr-tabs route-tabs" role="group" aria-label="選擇去程或回程"><button type="button" data-leg="out" aria-pressed="true">去程 04/03</button><button type="button" data-leg="ret" aria-pressed="false">回程 09/03</button></div>
     <div class="route-grid" data-show="out">${leg('去程', rp.outbound, 'out')}${leg('回程', rp.return, 'ret')}</div>
-    ${ttBoard(rp.board)}
+    ${ttBoard([rp.board, rp.boardReturn].filter(Boolean))}
     <h3 class="sub-h">參考圖及時刻表</h3>
     ${(rp.diagrams || []).length ? `<div class="card route-carousel">
       <div class="carousel" id="routeCarousel" role="region" aria-roledescription="carousel" aria-label="交通參考圖及時刻表">
@@ -1777,11 +1780,11 @@ function initCarousel(R){
 }
 
 /* ===== 時刻表並列比較（電腦版）===== */
-function ttBoard(b){
-  if (!b) return '';
+function ttBoard(boards){
+  if (!boards.length) return '';
   const pc = (v, t) => (v / t * 100).toFixed(3) + '%';
   const bold = s => esc(s).replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
-  const col = c => {
+  const shot = c => {
     const { width: W, height: H } = c.img, byRow = c.axis === 'row';
     const pos = m => byRow ? `top:${pc(c.head + m.row * c.size, H)};height:${pc(c.size, H)}` : `left:${pc(m.x[0], W)};width:${pc(m.x[1] - m.x[0], W)}`;
     const at = m => `class="tt-CLS tone-${m.tone}" data-plan="${m.plan}"`;
@@ -1789,30 +1792,40 @@ function ttBoard(b){
     const pic = `<button class="tt-pic" type="button" data-tt-full="${esc(c.full)}" aria-label="看完整原圖：${esc(c.title)}"><img src="${esc(c.img.src)}" width="${W}" height="${H}" alt="${esc(c.alt)}" loading="lazy" decoding="async">${c.marks.map(m =>
       el(m, 'band', byRow ? `left:0;right:0;${pos(m)}` : `top:0;bottom:0;${pos(m)}`) + (m.cell ? el(m, 'cell', `${pos(m)};left:${pc(m.cell[0], W)};width:${pc(m.cell[1] - m.cell[0], W)}`) : '')).join('')}</button>`;
     const tags = c.marks.map(m => el(m, 'tag', pos(m), esc(m.label))).join('');
-    return `<div class="tt-col"><h5>${esc(c.title)}</h5><p class="hint">${esc(c.sub)}</p>
-      <div class="tt-shot${byRow ? '' : ' by-col'}">${pic}${byRow ? tags : `<div class="tt-ctags">${tags}</div>`}</div>
-      ${c.extra ? `<ul class="plain-list tt-extra">${c.extra.map(x => `<li>${bold(x)}</li>`).join('')}</ul>` : ''}</div>`;
+    return `${c.cap ? `<p class="tt-cap">${esc(c.cap)}</p>` : ''}<div class="tt-shot${byRow ? '' : ' by-col'}">${pic}${byRow ? tags : `<div class="tt-ctags">${tags}</div>`}</div>`;
   };
-  const th = ['方案（撳一下只看該方案）', 'Skyliner', '燒肉', '新幹線（上野開）', '長野候車', '巴士（到白馬八方）', '到酒店'];
-  return `<div class="card tt-board" id="ttBoard"><h4>${esc(b.title)}</h4><p class="hint">${esc(b.note)}</p>
-    <table class="tt-plans"><thead><tr>${th.map(x => `<th scope="col">${x}</th>`).join('')}</tr></thead><tbody>${b.plans.map(x =>
-      `<tr data-row="${x.id}"><th scope="row"><button type="button" data-tt="${x.id}" aria-pressed="false">${esc(x.name)}</button></th>${['sky', 'meal', 'shin', 'wait', 'bus', 'hotel'].map(k => `<td>${esc(x[k])}</td>`).join('')}</tr>`).join('')}</tbody></table>
-    <div class="tt-cols">${b.columns.map(col).join('')}</div>
-    <p class="tt-legend" style="margin-top:var(--space-4)"><span class="tone-main"><i></i>已選班次</span><span class="tone-alt"><i></i>其他可選</span><span class="tone-mate"><i></i>同行者</span><span class="tone-warn"><i></i>風險高／不建議</span></p></div>`;
+  const col = c => `<div class="tt-col"><h5>${esc(c.title)}</h5><p class="hint">${esc(c.sub)}</p>
+      ${(c.shots || [c]).map(s => shot({ title: c.title, ...s })).join('')}
+      ${c.extra ? `<ul class="plain-list tt-extra">${c.extra.map(x => `<li>${bold(x)}</li>`).join('')}</ul>` : ''}</div>`;
+  const pane = (b, i) => `<div class="tt-pane" data-pane="${i}"${i ? ' hidden' : ''}><h4>${esc(b.title)}</h4><p class="hint">${esc(b.note)}</p>
+    <table class="tt-plans"><thead><tr><th scope="col">方案（撳一下只看該方案）</th>${b.heads.map(h => `<th scope="col">${esc(h[1])}</th>`).join('')}</tr></thead><tbody>${b.plans.map(x =>
+      `<tr data-row="${x.id}"><th scope="row"><button type="button" data-tt="${x.id}" aria-pressed="false">${esc(x.name)}</button></th>${b.heads.map(h => `<td>${esc(x[h[0]])}</td>`).join('')}</tr>`).join('')}</tbody></table>
+    <div class="tt-cols">${b.columns.map(col).join('')}</div></div>`;
+  return `<div class="card tt-board" id="ttBoard"><div class="arr-tabs tt-tabs" role="group" aria-label="選擇去程或回程時刻表">${boards.map((b, i) => `<button type="button" data-tt-tab="${i}" aria-pressed="${!i}">${esc(b.tab)}</button>`).join('')}</div>
+    ${boards.map(pane).join('')}
+    <p class="tt-legend" style="margin-top:var(--space-4)"><span class="tone-main"><i></i>已選班次</span><span class="tone-alt"><i></i>其他可選</span><span class="tone-mate"><i></i>同行者（去程）</span><span class="tone-warn"><i></i>風險高／不建議</span></p></div>`;
 }
 function initTtBoard(meta){
   const root = $('#ttBoard');
   if (!root) return;
-  let cur = '';
-  const btns = $$('[data-tt]', root);
-  btns.forEach(b => b.addEventListener('click', () => {
-    cur = cur === b.dataset.tt ? '' : b.dataset.tt;   // 再撳一次回復全部
-    btns.forEach(x => x.setAttribute('aria-pressed', String(x.dataset.tt === cur)));
-    $$('[data-row]', root).forEach(r => r.classList.toggle('is-on', r.dataset.row === cur));
-    $$('[data-plan]', root).forEach(m => m.classList.toggle('tt-off', !!cur && !m.dataset.plan.includes(cur)));
+  const panes = $$('.tt-pane', root), tabs = $$('[data-tt-tab]', root);
+  tabs.forEach(t => t.addEventListener('click', () => {
+    tabs.forEach(x => x.setAttribute('aria-pressed', String(x === t)));
+    panes.forEach(p => { p.hidden = p.dataset.pane !== t.dataset.ttTab; });
   }));
-  const list = meta.routePlan.diagrams.map(dg => ({ full: dg.src, caption: dg.title, loadingText: '載入圖片…', errorText: '圖片載入失敗，請稍後再試。' }));
-  $$('[data-tt-full]', root).forEach(p => p.addEventListener('click', () => LB.open(list, Math.max(0, list.findIndex(x => x.full === p.dataset.ttFull)))));
+  const titles = new Map(meta.routePlan.diagrams.map(dg => [dg.src, dg.title]));
+  panes.forEach(pane => {
+    let cur = '';
+    const btns = $$('[data-tt]', pane), pics = $$('[data-tt-full]', pane);
+    btns.forEach(b => b.addEventListener('click', () => {
+      cur = cur === b.dataset.tt ? '' : b.dataset.tt;   // 再撳一次回復全部
+      btns.forEach(x => x.setAttribute('aria-pressed', String(x.dataset.tt === cur)));
+      $$('[data-row]', pane).forEach(r => r.classList.toggle('is-on', r.dataset.row === cur));
+      $$('[data-plan]', pane).forEach(m => m.classList.toggle('tt-off', !!cur && !m.dataset.plan.includes(cur)));
+    }));
+    const list = pics.map(p => ({ full: p.dataset.ttFull, caption: titles.get(p.dataset.ttFull) || p.getAttribute('aria-label').replace('看完整原圖：', '時刻表：'), loadingText: '載入圖片…', errorText: '圖片載入失敗，請稍後再試。' }));
+    pics.forEach((p, i) => p.addEventListener('click', () => LB.open(list, i)));
+  });
 }
 
 /* ===== ROUTE CAROUSEL（交通參考圖及時刻表）===== */
