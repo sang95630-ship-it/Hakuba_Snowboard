@@ -69,13 +69,25 @@ const yen = n => '¥' + Math.round(n).toLocaleString('en-US');
   eq(JSON.stringify(navs), JSON.stringify(['#overview', '#booked', '#flights', '#route', '#arrival', '#tsugaike', '#budget', '#notes', '#others']), '導覽列');
   // hero
   const heroTxt = await page.textContent('#overview');
-  for (const t of ['栂池滑雪之旅', '2027-03-04', '2027-03-09', '2 人', '住 5 晚、滑雪 4 天', '3/4 – 3/9', '週四至週二', '2027-02-24', 'hareruya tsugaike'])
+  // 日期格式：全站 dd/mm，不可有 ISO、未補零或月日倒置（mm/dd）
+  const badDates = await page.evaluate(() => {
+    const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT), bad = [];
+    const scan = s => {
+      if (/20\d\d[-/]\d{1,2}[-/]\d/.test(s)) bad.push(s);
+      for (const m of s.matchAll(/(?<![\w/.])(\d{1,2})\/(\d{1,2})(?!\d)/g)) if (!/^\d\d\/\d\d$/.test(m[0]) || !['02', '03', '09', '11', '12'].includes(m[2])) bad.push(s);
+    };
+    while (w.nextNode()) if (!w.currentNode.parentElement.closest('script,style')) scan(w.currentNode.data);
+    document.querySelectorAll('[alt],[title],[aria-label]').forEach(e => ['alt', 'title', 'aria-label'].forEach(k => e.getAttribute(k) && scan(e.getAttribute(k))));
+    return bad;
+  });
+  eq(badDates.join(' | '), '', '全站日期為 dd/mm');
+  for (const t of ['栂池滑雪之旅', '04/03/2027', '09/03/2027', '2 人', '住 5 晚、滑雪 4 天', '04/03 – 09/03', '週四至週二', '24/02/2027', 'hareruya tsugaike'])
     ok(heroTxt.includes(t), `Hero 含「${t}」`);
   const paidJpy = 107800 + 60000 + 2 * 2485 / 0.0498;
   eq((await page.locator('.stat-card').nth(2).locator('strong').textContent()).trim(), '≈ HK$' + Math.round(paidJpy * 0.0498).toLocaleString('en-US'), 'Hero 已付合共 HKD');
   // booked
   const bk = await page.textContent('#booked');
-  for (const t of ['HX604', 'HX609', 'HK$2,485', 'HK$4,970', 'hareruya tsugaike', '標準雙床房', '2 位成人合共', '¥107,800', '¥98,000', '¥9,800', '¥21,560', '2027-02-24 23:59', '+81 261-72-5154', '早割ランチパック 1日券 大人', '8 張', '¥60,000', '¥7,500', '食事券', '2 人 × 4 日'])
+  for (const t of ['HX604', 'HX609', 'HK$2,485', 'HK$4,970', 'hareruya tsugaike', '標準雙床房', '2 位成人合共', '¥107,800', '¥98,000', '¥9,800', '¥21,560', '24/02/2027 23:59', '+81 261-72-5154', '早割ランチパック 1日券 大人', '8 張', '¥60,000', '¥7,500', '食事券', '2 人 × 4 日'])
     ok(bk.includes(t), `已預訂含「${t}」`);
   eq(await page.getAttribute('#booked a[href^="tel:"]', 'href'), 'tel:+81261725154', '酒店電話可直接撥打');
   ok(bk.includes('≈ ' + yen(paidJpy)), '已購買合共日圓');
@@ -89,14 +101,14 @@ const yen = n => '¥' + Math.round(n).toLocaleString('en-US');
   ok(!(await pd.isVisible()) && await page.isVisible('#arrival .plan-card[data-plan="B"]'), '只展開已選的方案 B');
   await page.click('#arrival details.plan-alt:has([data-plan="D"]) > summary');
   ok(await pd.isVisible(), '點擊可展開方案 D');
-  for (const t of ['15:00', 'T3', '22:20', '親之原停車場', 'HK$628', '¥12,610', '2/21', '¥1,500', '23:00'])
+  for (const t of ['15:00', 'T3', '22:20', '親之原停車場', 'HK$628', '¥12,610', '21/02', '¥1,500', '23:00'])
     ok(pdt.includes(t), `方案 D 含「${t}」`);
   eq(await pd.locator('a').getAttribute('href'), 'https://www.kkday.com/zh-hk/product/153935', '方案 D KKday 連結（已去除追蹤參數）');
   eq(await page.$eval('.brand-text span', el => el.textContent.trim()), '栂池滑雪之旅', '頁頂標題');
   ok((await page.textContent('#route')).includes('KKday SL105'), '栂池交通列出 KKday 巴士');
   eq(await page.locator('#arrival .plan-card.is-rec').count(), 1, '1 個建議方案');
   const atxt = await page.textContent('#arrival');
-  for (const t of ['燒肉', '方案 A', '方案 B', '方案 C', '2/4 10:00', 'えきねっと', '20:30', '+81 261-72-5154', '計劃'])
+  for (const t of ['燒肉', '方案 A', '方案 B', '方案 C', '04/02 10:00', 'えきねっと', '20:30', '+81 261-72-5154', '計劃'])
     ok(atxt.includes(t), `到達日含「${t}」`);
   const extras = await page.$$eval('#arrival .plan-extra strong', x => x.map(e => e.textContent.trim()));
   ok(extras[0].includes('¥5,500') && extras[1].includes('¥5,500') && extras[2].includes('¥30,000'), '方案 A／B 的士、C 包車額外交通估算');
@@ -239,7 +251,7 @@ const yen = n => '¥' + Math.round(n).toLocaleString('en-US');
   console.log('\n[1b] 航班');
   const fl = data.meta.flights;
   const ftxt = await page.textContent('#flights');
-  for (const t of ['HX604', 'HX609', '08:10', '13:20', '15:20', '19:55', '4 小時 10 分', '5 小時 35 分', '2027-03-04（四）', '2027-03-09（二）', 'HKG T2', 'HKG T1', 'NRT T1', '已核實'])
+  for (const t of ['HX604', 'HX609', '08:10', '13:20', '15:20', '19:55', '4 小時 10 分', '5 小時 35 分', '04/03/2027（四）', '09/03/2027（二）', 'HKG T2', 'HKG T1', 'NRT T1', '已核實'])
     ok(ftxt.includes(t), `航班資料含「${t}」`);
   ok(!ftxt.includes('HK$2,485') && (await page.textContent('#booked')).includes('HK$2,485'), '機票價只在「已預訂」顯示一次');
   ok(!ftxt.includes('不一致') && !ftxt.includes('Airbnb'), '航班與住宿日期一致，沒有不一致警告');
@@ -257,7 +269,7 @@ const yen = n => '¥' + Math.round(n).toLocaleString('en-US');
   const coCard = page.locator('#flights .f-companion');
   eq(await coCard.count(), 1, '航班版塊有同行者去程卡');
   const coTxt = await coCard.textContent();
-  for (const t of ['UO848', '09:20', '14:25', 'NRT T2', 'HK Express', '2027-03-04（四）', '4 小時 05 分']) ok(coTxt.includes(t), `同行者航班含「${t}」`);
+  for (const t of ['UO848', '09:20', '14:25', 'NRT T2', 'HK Express', '04/03/2027（四）', '4 小時 05 分']) ok(coTxt.includes(t), `同行者航班含「${t}」`);
   ok(ftxt.includes('機票費用未計入預算'), '注意事項提示同行者機票未計入預算');
 
   // ---------- 1c. Route plan ----------
@@ -633,7 +645,7 @@ const yen = n => '¥' + Math.round(n).toLocaleString('en-US');
   }
   const tsBack = page.locator('#card-tsugaike .face.back');
   ok((await tsBack.locator('.info-box').first().textContent()).includes('8 張 ¥60,000'), '栂池卡背雪票註明已購 8 張 ¥60,000');
-  ok((await tsBack.textContent()).includes('2027-02-24 23:59 前免費取消'), '栂池卡背註明酒店免費取消期限');
+  ok((await tsBack.textContent()).includes('24/02/2027 23:59 前免費取消'), '栂池卡背註明酒店免費取消期限');
   ok((await tsBack.textContent()).includes('2022-23'), '栂池租借標示 2022-23 舊價目表');
   ok((await tsBack.textContent()).includes('hareruya tsugaike') && (await tsBack.textContent()).includes('¥107,800') && (await tsBack.textContent()).includes('已預訂'), '栂池卡背顯示已預訂酒店 ¥107,800');
   ok(!(await tsBack.textContent()).includes('Airbnb'), '栂池卡背已移除 Airbnb');
@@ -978,7 +990,7 @@ const yen = n => '¥' + Math.round(n).toLocaleString('en-US');
     await page.addStyleTag({ content: 'html{scroll-behavior:auto!important} *{transition:none!important}' });
     const h0 = await page.$eval('.site-header', el => el.getBoundingClientRect().height);
     ok(!(await page.$eval('.site-header', el => el.classList.contains('is-compact'))), `${label}：頁頂未下拉時為正常大小`);
-    eq((await page.textContent('.brand-text strong')).trim(), '3/4 – 3/9 · 2 位成人 · 栂池', `${label}：頁頂日期小字`);
+    eq((await page.textContent('.brand-text strong')).trim(), '04/03 – 09/03 · 2 位成人 · 栂池', `${label}：頁頂日期小字`);
     await page.evaluate(() => window.scrollTo(0, 30)); await page.waitForTimeout(150);
     ok(!(await page.$eval('.site-header', el => el.classList.contains('is-compact'))), `${label}：下拉 30px 未縮細（門檻 40px）`);
     await page.evaluate(() => window.scrollTo(0, 600)); await page.waitForTimeout(150);
