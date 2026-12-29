@@ -143,7 +143,8 @@
           ],
           "typical": 13990,
           "status": "verified",
-          "default": true
+          "default": true,
+          "taxiTrips": 2
         },
         {
           "id": "narita-nex-rail",
@@ -155,7 +156,8 @@
           ],
           "status": "verified",
           "default": false,
-          "typical": 15090
+          "typical": 15090,
+          "taxiTrips": 2
         },
         {
           "id": "kkday-bus-rail",
@@ -169,7 +171,8 @@
           "roundTripJPY": 26660,
           "typical": 13330,
           "status": "verified",
-          "default": false
+          "default": false,
+          "taxiTrips": 1
         },
         {
           "id": "airport",
@@ -179,7 +182,8 @@
           ],
           "typical": 11000,
           "default": false,
-          "status": "estimate"
+          "status": "estimate",
+          "taxiTrips": 2
         },
         {
           "id": "via-nagano",
@@ -190,7 +194,8 @@
           ],
           "typical": 11950,
           "default": false,
-          "status": "verified"
+          "status": "verified",
+          "taxiTrips": 2
         },
         {
           "id": "direct-bus",
@@ -200,7 +205,8 @@
           ],
           "typical": 7000,
           "default": false,
-          "status": "estimate"
+          "status": "estimate",
+          "taxiTrips": 2
         }
       ],
       "localTransport": {
@@ -211,6 +217,18 @@
           "url": "https://www.hakubavalley.com/en/access_en/shuttlebus_en/",
           "cashless": true,
           "checked": "2026-12 官方頁核實"
+        },
+        "taxi": {
+          "name": "的士 白馬站 ⇄ 栂池酒店",
+          "resortId": "tsugaike",
+          "perCarOneWay": 5500,
+          "min": 4700,
+          "max": 6500,
+          "seatsPerCar": 4,
+          "distanceKm": 9.0,
+          "status": "estimate",
+          "basis": "車程約 9.0 公里；長野縣 2026-09-28 起上限收費：首 1.06 公里 ¥700、其後每 200 米 ¥100 = 錶價約 ¥4,700，另預留召車費及雪天慢駛約 ¥800；22:00 後加 20%",
+          "url": "https://news.yahoo.co.jp/articles/c5f807f49978827f3cacee47c8cb6718c81f1f9b"
         }
       },
       "rental": {
@@ -479,9 +497,9 @@
             "mode": "taxi",
             "title": "的士 白馬站／白馬八方 → 栂池",
             "detail": "約 20 分鐘；預先約車或請酒店代約",
-            "costJPY": 3000,
+            "costJPY": 2750,
             "costStatus": "estimate",
-            "costNote": "約 ¥5,000–7,000／車，按 2 人分攤"
+            "costNote": "約 ¥5,500／車（範圍 ¥4,700–6,500），按 2 人分攤"
           },
           {
             "time": "≈22:05",
@@ -500,9 +518,9 @@
             "mode": "taxi",
             "title": "的士 栂池酒店 → 白馬站",
             "detail": "約 20–25 分鐘；前一晚預約或請酒店代約。接駁巴士趕不上（旺季時刻表到 3/8，栂池首班 07:57；3/9 起班次未核實）",
-            "costJPY": 3000,
+            "costJPY": 2750,
             "costStatus": "estimate",
-            "costNote": "約 ¥5,000–7,000／車，按 2 人分攤"
+            "costNote": "約 ¥5,500／車（範圍 ¥4,700–6,500），按 2 人分攤"
           },
           {
             "time": "08:25",
@@ -706,8 +724,8 @@
             "Skyliner 網上預訂（外國旅客來回 ¥4,500，單程 ¥2,310），到京成售票處換票約 5–10 分鐘",
             "預約白馬的士或請酒店代約"
           ],
-          "extraJPY": 6000,
-          "extraNote": "的士約 ¥5,000–7,000／車（估算）",
+          "extraJPY": 5500,
+          "extraNote": "的士約 ¥4,700–6,500／車（估算）",
           "risk": "高：須 ≈14:00 前出入境大堂並換票搭 14:39 Skyliner；燒肉時間太短，入境稍慢便改為方案 B"
         },
         {
@@ -741,8 +759,8 @@
             "預約 21:40 白馬站的士（搭現場購票巴士則在白馬八方上車），或請酒店代約",
             "通知酒店預計 22:00 後到達"
           ],
-          "extraJPY": 6000,
-          "extraNote": "的士約 ¥5,000–7,000／車（估算）",
+          "extraJPY": 5500,
+          "extraNote": "的士約 ¥4,700–6,500／車（估算）",
           "risk": "低至中：預約制巴士保證有座；如只能搭現場購票巴士，旺季可能滿座，錯過便要在長野坐的士直達（即方案 C，約 ¥25,000–35,000／車）"
         },
         {
@@ -1444,7 +1462,7 @@
           "how": [
             "預約制巴士在白馬站前下車（21:37），現場購票巴士在白馬八方下車（21:40）；夜間的士很少，必須預先預約或請酒店代約",
             "給司機看酒店地址：長野県北安曇郡小谷村大字千国乙 12840-1（晴レル家 栂池）",
-            "車程約 20 分鐘，約 ¥5,000–7,000"
+            "車程約 20 分鐘，約 ¥4,700–6,500"
           ],
           "walk": "下車即到的士站",
           "photo": null

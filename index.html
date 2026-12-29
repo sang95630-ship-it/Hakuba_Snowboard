@@ -1373,8 +1373,10 @@ function budgetHTML(R, meta){
           <div class="field-row">
             <div class="field"><label for="bRoute">往返路線（機場 ⇄ 雪場）</label><select id="bRoute">${c.transportPackages.map(p => `<option value="${esc(p.id)}"${p.id === c.defaultTransportPackage ? ' selected' : ''}>${esc(p.name)}（${isNum(p.roundTripJPY) ? yen(p.roundTripJPY) + '／來回' : yen(p.typical) + '／程'}${p.status === 'verified' ? '・已核實' : '・估算'}）</option>`).join('')}</select></div>
             <div class="field"><label for="bShuttle">谷內接駁巴士（每日程數）</label><input id="bShuttle" type="number" min="0" max="10" step="1" value="${meta.routePlan ? 0 : 2}" inputmode="numeric"></div>
+            ${c.localTransport.taxi ? `<div class="field"><label for="bTaxi">白馬 ⇄ 栂池的士（¥／車／程）</label><input id="bTaxi" type="number" min="0" step="100" value="${c.localTransport.taxi.perCarOneWay}" inputmode="numeric"></div>` : ''}
           </div>
           <ul class="leg-list" id="legList"></ul>
+          ${c.localTransport.taxi ? `<p class="hint" id="taxiHint">的士 ${tagEst} ${esc(c.localTransport.taxi.basis)}。每車最多 ${c.localTransport.taxi.seatsPerCar} 人；不坐的士可填 0。</p>` : ''}
           <p class="hint">${meta.routePlan ? '已預訂酒店在栂池滑雪場旁，預設不乘谷內接駁巴士（0 程）；如要轉場可自行加上。' : ''}接駁巴士 ${yen(c.localTransport.valleyShuttle.perRide)}／程；持全山通票的滑雪當日免費；車上不收現金，須網上預付或拍卡。</p>
         </fieldset>
         <fieldset>
@@ -1405,7 +1407,7 @@ function budgetHTML(R, meta){
         <h3>預算結果</h3>
         <div id="resultRows"></div>
         <div id="passAdvice"></div>
-        <p class="rate-note">雪票為 2026-27 季價格；租借為 2025-26 季參考價；交通未計白馬 ⇄ 栂池的士（約 ¥5,000–7,000／車／程），請以實際報價為準。</p>
+        <p class="rate-note">雪票為 2026-27 季價格；租借為 2025-26 季參考價；交通已計白馬 ⇄ 栂池的士（估算），請以實際報價為準。</p>
       </aside>
       <a class="budget-sticky" id="budgetSticky" href="#budgetResult" aria-label="查看預算明細"><span>總額</span><strong id="stickyJpy"></strong><span id="stickyHkd"></span><span class="go" aria-hidden="true">明細 ↓</span></a>
     </div>
@@ -1480,7 +1482,12 @@ function initBudget(R, meta){
     const rtPerPerson = isNum(pkg.roundTripJPY) ? pkg.roundTripJPY : pkg.typical * 2;
     const transportMain = rtPerPerson * people;
     const shuttle = shuttleFare * shuttlePerDay * paidShuttleDays * people;
-    const transport = transportMain + shuttle;
+    const tx = c.localTransport.taxi;
+    const taxiTrips = tx && el('bBase').value === tx.resortId ? (pkg.taxiTrips || 0) : 0;   // 只在住栂池時計算
+    const taxiFare = tx ? Math.max(0, parseFloat(el('bTaxi').value) || 0) : 0;
+    const taxiCars = tx ? Math.ceil(people / tx.seatsPerCar) : 0;
+    const taxi = taxiFare * taxiTrips * taxiCars;
+    const transport = transportMain + shuttle + taxi;
     const perDayRent = (el('rBoard').checked ? rt.snowboardSet.perDayTypical : 0)
                      + (el('rWear').checked ? rt.wearSet.perDayTypical : 0)
                      + (el('rHelmet').checked ? rt.helmet.perDayTypical : 0);
@@ -1494,7 +1501,7 @@ function initBudget(R, meta){
     el('resultRows').innerHTML =
       row('雪票', ticket, `${people} 人 × ${days} 日，每人 ${yen(ticketPerPerson)}`) +
       row('住宿', lodging, `${rooms} 房 × ${nights} 晚 × ${yen(roomPrice)}`) +
-      row('交通', transport, (isNum(pkg.roundTripJPY) ? `往返 ${yen(pkg.roundTripJPY)} × ${people} 人 = ${yen(transportMain)}` : `往返 ${yen(pkg.typical)} × 2 程 × ${people} 人 = ${yen(transportMain)}`) + (shuttle ? `；接駁巴士 ${yen(shuttle)}` : '；接駁巴士 ¥0')) +
+      row('交通', transport, (isNum(pkg.roundTripJPY) ? `往返 ${yen(pkg.roundTripJPY)} × ${people} 人 = ${yen(transportMain)}` : `往返 ${yen(pkg.typical)} × 2 程 × ${people} 人 = ${yen(transportMain)}`) + (taxi ? `；的士 ${yen(taxiFare)} × ${taxiTrips} 程 × ${taxiCars} 車 = ${yen(taxi)}（估算）` : '') + (shuttle ? `；接駁巴士 ${yen(shuttle)}` : '；接駁巴士 ¥0')) +
       (flightHkd ? `<div class="res-row"><span>機票</span><strong>≈ ${yen(flight)}</strong><span class="hkd">HK$${fmtInt(flightHkd)}</span><small>HK$${fmtInt(meta.flights.priceHKD)} × ${people} 人（港幣實價）</small></div>` : '') +
       row('雪具租借', rental, rentPeople && perDayRent ? `${rentPeople} 人 × ${days} 日 × ${yen(perDayRent)}` + (cover ? ` + 保障 ${yen(cover)}／人` : '') : '不租借') +
       `<div class="res-row res-total"><span>總額</span><strong id="totalJpy">${yen(total)}</strong><span class="hkd" id="totalHkd">${hkd(total, rate)}</span>
