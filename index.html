@@ -442,7 +442,7 @@ th[aria-sort="ascending"] .arrow,th[aria-sort="descending"] .arrow{opacity:1;col
 .route-carousel .carousel-slide{aspect-ratio:16/9;max-height:70vh;width:100%}
 .route-carousel .carousel-slide img{-webkit-user-drag:none;user-select:none}
 .route-carousel .carousel-caption{white-space:normal;overflow:visible;line-height:1.4}
-/* 時刻表並列比較（只在電腦版顯示） */
+/* 時刻表並列比較（電腦版：裁剪圖；窄視窗及手機：文字三欄） */
 .tt-board{padding:var(--space-5);margin-bottom:var(--space-4);--t-main:#1f6fd1;--t-alt:#d98200;--t-mate:#12875a;--t-warn:#c9302c}
 .tt-board h4{font-size:var(--text-lg);font-family:var(--font-display)}
 .tt-plans{width:100%;border-collapse:collapse;margin:var(--space-3) 0 var(--space-4);font-size:var(--text-sm);font-variant-numeric:tabular-nums}
@@ -472,7 +472,40 @@ th[aria-sort="ascending"] .arrow,th[aria-sort="descending"] .arrow{opacity:1;col
 .tt-legend i{display:inline-block;width:.8rem;height:.8rem;border-radius:.2rem;background:var(--tone);margin-right:.35rem;vertical-align:-.08rem}
 .tt-extra{margin-top:var(--space-3);font-size:var(--text-sm)}
 .tt-plans tbody tr:last-child>*{border-bottom:0}
-@media (max-width:1199px){.tt-board{display:none}}
+.tt-mini,.tt-mnotes,.tt-mlead{display:none}
+@media (max-width:1199px){
+  .tt-board{padding:var(--space-3)}
+  .tt-board .tt-cols{display:none}
+  .tt-board .tt-plans{display:block;min-width:0;width:100%;margin:var(--space-3) 0}
+  .tt-plans thead{display:none}
+  .tt-plans tbody{display:flex;flex-wrap:wrap;gap:.45rem}
+  .tt-plans tr{display:contents}
+  .tt-plans th,.tt-plans td{border:0;padding:0;background:none!important}
+  .tt-plans button{min-height:44px;padding:.4rem .8rem;border:1px solid var(--color-border);border-radius:var(--radius-full);text-decoration:none}
+  .tt-plans button[aria-pressed="true"]{background:var(--color-primary);border-color:var(--color-primary);color:var(--color-text-inverse)}
+  .tt-plans td{display:none;order:2;white-space:normal}
+  .tt-plans tr.is-on td{display:flex;justify-content:space-between;gap:1rem;flex:1 0 100%;padding:.15rem .3rem;font-weight:700}
+  .tt-plans td::before{content:attr(data-label);color:var(--color-text-muted);font-weight:400}
+  .tt-mini{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.4rem;align-items:start}
+  .tt-mnotes,.tt-mlead{display:block}
+  .tt-dnote{display:none}
+  .tt-mcol{display:grid;gap:.35rem}
+  .tt-mhead{text-align:center;font-size:.72rem;line-height:1.35;color:var(--color-text-muted)}
+  .tt-mhead strong{display:block;font-size:.88rem;color:var(--color-text)}
+  .tt-mcap{font-size:.7rem;font-weight:700;text-align:center;line-height:1.3;margin-top:.15rem}
+  .tt-run{border:1px solid var(--tone);border-radius:.45rem;overflow:hidden;text-align:center;font-variant-numeric:tabular-nums;transition:opacity .2s}
+  .tt-run b{display:block;padding:.32rem 0;font-size:.8rem;line-height:1.2;white-space:nowrap;letter-spacing:-.02em;background:color-mix(in srgb,var(--tone) 14%,var(--color-surface-2))}
+  .tt-run span{display:block;padding:.18rem .1rem;font-size:.7rem;line-height:1.2;font-weight:700;color:#fff;background:var(--tone)}
+  .tt-run.tt-off{opacity:.22}
+  .tt-open{min-height:44px;font-size:.75rem;line-height:1.25;color:var(--color-primary);text-decoration:underline;text-underline-offset:3px}
+  .tt-mnote{margin-top:.6rem}
+  .tt-legend{font-size:.8rem}
+}
+@media (max-width:359px){.tt-mini{gap:.25rem}.tt-run b{font-size:.7rem;letter-spacing:-.04em}}
+@media (min-width:700px) and (max-width:1199px){
+  .tt-mini{gap:1rem}
+  .tt-run b{font-size:1rem}.tt-run span,.tt-mhead,.tt-mcap,.tt-open{font-size:.85rem}.tt-mhead strong{font-size:1.05rem}
+}
 .rc-remark{margin:.6rem .25rem 0;min-height:2.6em;overflow-wrap:anywhere}
 .rc-remark a{color:var(--color-primary);word-break:break-all}
 .selected-grid{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:var(--space-5);align-items:start}
@@ -1797,10 +1830,24 @@ function ttBoard(boards){
   const col = c => `<div class="tt-col"><h5>${esc(c.title)}</h5><p class="hint">${esc(c.sub)}</p>
       ${(c.shots || [c]).map(s => shot({ title: c.title, ...s })).join('')}
       ${c.extra ? `<ul class="plain-list tt-extra">${c.extra.map(x => `<li>${bold(x)}</li>`).join('')}</ul>` : ''}</div>`;
-  const pane = (b, i) => `<div class="tt-pane" data-pane="${i}"${i ? ' hidden' : ''}><h4>${esc(b.title)}</h4><p class="hint">${esc(b.note)}</p>
+  // 手機版：只列可選班次；data-tt-open 為該頁裁剪圖的次序
+  const mini = b => {
+    let n = 0;
+    const run = m => `<div class="tt-run tone-${m.tone}" data-plan="${m.plan}"><b>${esc(m.t[0])}→${esc(m.t[1])}</b><span>${esc(m.s)}</span></div>`;
+    const mcol = c => {
+      const shots = c.shots || [c];
+      const body = shots.map(s => (s.miniCap ? `<p class="tt-mcap">${esc(s.miniCap)}</p>` : '') + s.marks.map(run).join('')).join('') + (c.miniExtra || []).map(run).join('');
+      const open = shots.map(s => `<button type="button" class="tt-open" data-tt-open="${n++}">${s.miniCap ? esc(s.miniCap.split('・')[0]) + '<br>' : ''}時刻表 ⤢</button>`).join('');
+      return `<div class="tt-mcol"><p class="tt-mhead"><strong>${esc(c.mini[0])}</strong>${esc(c.mini[1])}</p>${body}${open}</div>`;
+    };
+    const extra = b.columns.flatMap(c => c.extra || []);
+    return `<div class="tt-mini">${b.columns.map(mcol).join('')}</div>`
+      + `<div class="tt-mnotes"><p class="hint tt-mnote">${esc(b.miniNote)}</p>${extra.length ? `<details class="more"><summary>乘車提示</summary><ul class="plain-list tt-extra">${extra.filter(x => !/^(圖中|此表|09\/03 是)/.test(x)).map(x => `<li>${bold(x)}</li>`).join('')}</ul></details>` : ''}</div>`;
+  };
+  const pane = (b, i) => `<div class="tt-pane" data-pane="${i}"${i ? ' hidden' : ''}><h4>${esc(b.title)}</h4><p class="hint tt-dnote">${esc(b.note)}</p><p class="hint tt-mlead">撳方案名稱只看該方案，再撳一次看全部。只列可選班次。</p>
     <table class="tt-plans"><thead><tr><th scope="col">方案（撳一下只看該方案）</th>${b.heads.map(h => `<th scope="col">${esc(h[1])}</th>`).join('')}</tr></thead><tbody>${b.plans.map(x =>
-      `<tr data-row="${x.id}"><th scope="row"><button type="button" data-tt="${x.id}" aria-pressed="false">${esc(x.name)}</button></th>${b.heads.map(h => `<td>${esc(x[h[0]])}</td>`).join('')}</tr>`).join('')}</tbody></table>
-    <div class="tt-cols">${b.columns.map(col).join('')}</div></div>`;
+      `<tr data-row="${x.id}"><th scope="row"><button type="button" data-tt="${x.id}" aria-pressed="false">${esc(x.name)}</button></th>${b.heads.map(h => `<td data-label="${esc(h[1])}">${esc(x[h[0]])}</td>`).join('')}</tr>`).join('')}</tbody></table>
+    <div class="tt-cols">${b.columns.map(col).join('')}</div>${mini(b)}</div>`;
   return `<div class="card tt-board" id="ttBoard"><div class="arr-tabs tt-tabs" role="group" aria-label="選擇去程或回程時刻表">${boards.map((b, i) => `<button type="button" data-tt-tab="${i}" aria-pressed="${!i}">${esc(b.tab)}</button>`).join('')}</div>
     ${boards.map(pane).join('')}
     <p class="tt-legend" style="margin-top:var(--space-4)"><span class="tone-main"><i></i>已選班次</span><span class="tone-alt"><i></i>其他可選</span><span class="tone-mate"><i></i>同行者（去程）</span><span class="tone-warn"><i></i>風險高／不建議</span></p></div>`;
@@ -1813,6 +1860,8 @@ function initTtBoard(meta){
     tabs.forEach(x => x.setAttribute('aria-pressed', String(x === t)));
     panes.forEach(p => { p.hidden = p.dataset.pane !== t.dataset.ttTab; });
   }));
+  // 上方行程卡切換去程／回程時，時刻表跟着切換
+  $$('.route-tabs [data-leg]').forEach(t => t.addEventListener('click', () => { const x = tabs[t.dataset.leg === 'ret' ? 1 : 0]; if (x) x.click(); }));
   const titles = new Map(meta.routePlan.diagrams.map(dg => [dg.src, dg.title]));
   panes.forEach(pane => {
     let cur = '';
@@ -1825,6 +1874,7 @@ function initTtBoard(meta){
     }));
     const list = pics.map(p => ({ full: p.dataset.ttFull, caption: titles.get(p.dataset.ttFull) || p.getAttribute('aria-label').replace('看完整原圖：', '時刻表：'), loadingText: '載入圖片…', errorText: '圖片載入失敗，請稍後再試。' }));
     pics.forEach((p, i) => p.addEventListener('click', () => LB.open(list, i)));
+    $$('[data-tt-open]', pane).forEach(b => b.addEventListener('click', () => LB.open(list, +b.dataset.ttOpen)));
   });
 }
 

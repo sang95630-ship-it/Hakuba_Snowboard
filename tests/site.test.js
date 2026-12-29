@@ -876,6 +876,45 @@ const yen = n => '¥' + Math.round(n).toLocaleString('en-US');
   ok(rcT1 !== rcT0 && rcT1 === data.meta.routePlan.diagrams[1].title, '手機左拉切換交通參考圖');
   eq(await page.locator('#lightbox.open').count(), 0, '手機拉動不會打開放大檢視');
   ok((await page.textContent('#rcRemark')).includes('④'), '手機版備註跟隨切換');
+  // 手機版時刻表並列（文字三欄）
+  {
+    const pb = data.meta.routePlan, vp0 = page.viewportSize();
+    for (const w of [320, 360, 390]) {
+      await page.setViewportSize({ width: w, height: 844 });
+      for (const [i, b] of [pb.board, pb.boardReturn].entries()) {
+        await page.locator(`[data-tt-tab="${i}"]`).click();
+        const pn = page.locator(`#ttBoard [data-pane="${i}"]`);
+        const n = b.columns.reduce((s, c) => s + (c.shots || [c]).reduce((x, y) => x + y.marks.length, 0) + (c.miniExtra || []).length, 0);
+        eq(await pn.locator('.tt-run:visible').count(), n, `${w}px 時刻表並列${i ? '回程' : '去程'}：${n} 個班次`);
+        const m = await pn.evaluate(el => { const r = [...el.querySelectorAll('.tt-mcol')].map(x => x.getBoundingClientRect()), bx = el.getBoundingClientRect();
+          return { same: Math.max(...r.map(x => x.top)) - Math.min(...r.map(x => x.top)) < 2, n: r.length, cut: [...el.querySelectorAll('.tt-run b,.tt-run span')].filter(x => x.scrollWidth > x.clientWidth).length,
+            out: [...el.querySelectorAll('button')].filter(x => x.offsetWidth && x.getBoundingClientRect().right > bx.right + 1).length }; });
+        ok(m.same && m.n === 3, `${w}px 三欄並列`); eq(m.cut, 0, `${w}px 班次文字沒有被切`); eq(m.out, 0, `${w}px 按鈕沒有超出卡片`);
+        await pn.locator('[data-tt]').first().click();
+        const sum = await pn.locator('tr.is-on td').evaluateAll(t => t.filter(x => x.offsetWidth && x.getBoundingClientRect().right <= innerWidth).length);
+        eq(sum, 6, `${w}px 選方案後顯示 6 項摘要`);
+        await pn.locator('[data-tt]').first().click();
+      }
+    }
+    await page.setViewportSize({ width: 390, height: 844 });
+    // 手機班次時間須與時刻表／方案一致
+    const tb = data.meta.arrivalTracker.tables, has = (t, m) => tb[t].some(x => x.dep === m.t[0] && x.arr === m.t[1]);
+    for (const m of pb.board.columns[0].marks) ok(has(m.cell[0] > 100 ? 'skylinerT2' : 'skyliner', m), `手機 Skyliner ${m.t.join('→')} 與時刻表一致`);
+    for (const m of pb.board.columns[1].marks) ok(has('shinkansen', m), `手機新幹線 ${m.t.join('→')} 與時刻表一致`);
+    for (const m of pb.board.columns[2].marks) ok(has('alpico', m), `手機巴士 ${m.t.join('→')} 與時刻表一致`);
+    for (const pl of pb.boardReturn.plans) for (const [k, ci] of [['bus', 0], ['shin', 1], ['sky', 2]]) {
+      const c = pb.boardReturn.columns[ci], all = (c.shots || [c]).flatMap(s => s.marks);
+      ok(all.some(m => m.plan.includes(pl.id) && m.t.join(' → ') === pl[k]), `手機回程${pl.name} ${pl[k]} 一致`);
+    }
+    await page.locator('.route-tabs [data-leg="ret"]').click();
+    ok(await page.locator('#ttBoard [data-pane="1"]').isVisible(), '切換回程行程時，時刻表跟着切換');
+    await page.locator('#ttBoard [data-pane="1"] [data-tt-open="1"]').click();
+    ok((await page.locator('#lightbox').evaluate(e => e.classList.contains('open'))), '手機可開啟完整時刻表');
+    await page.keyboard.press('Escape');
+    await page.locator('.route-tabs [data-leg="out"]').click();
+    ok(await page.locator('#ttBoard [data-pane="0"]').isVisible(), '切回去程');
+    await page.setViewportSize(vp0);
+  }
   const rcW = await page.evaluate(() => document.querySelector('#routeCarousel').getBoundingClientRect().right);
   ok(rcW <= 375, `手機版交通輪播不超出畫面（${rcW}）`);
   // 到達日追蹤分頁：手機版
