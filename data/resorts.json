@@ -4,14 +4,11 @@
     "compiled": "2026-12-28",
     "currency": "JPY",
     "notes": [
-      "雪票為 2026-27 季大人 1 日券正價（不計可退 IC 卡押金），2026-12 已按各雪場官網核實；栂池採用已購買的早割票價。",
-      "status 欄位：verified = 官方或 skiresort 數據；estimate = 依比例或索道類型推算；unknown = 未找到可靠數據。",
-      "初/中/高比例、雪道數、最長滑道及標高以 Hakuba Valley 官方為準；雪道總長以 skiresort 為準。公里數分佈 = 總長 × 比例，屬推算值。",
-      "住宿價格為旺季（1–2 月）每房每晚參考區間，須以訂房網站即時報價為準。",
-      "雪場地圖：thumb（1200px，頁面顯示）/ full（1917px 原解像度，燈箱放大檢視）。",
-      "location.lat/lng 為估算座標（誤差可達數百米），只用於地圖標記位置；googleMapsUrl 以雪場日文正式名稱搜尋，點擊後由 Google Maps 定位。上線前請在 Google Maps 右鍵複製座標核對。",
-      "標示「已核實」的價格由用戶於 2026-09 人手核對，來源連結見雪場卡背面「已核實價格」。",
-      "索道數量、總運力及索道總長以 skiresort.info 索道頁為準（用戶 2026-10 截圖；栂池於 2026-12 更新）；人行輸送帶不計入索道總數。"
+      "「已核實」＝已核對官方、訂購頁面或收據；「估算」＝按路程、比例或參考價推算；「未公開」＝找不到可靠資料。",
+      "雪票為 2026-27 季大人 1 日券正價（不計可退 IC 卡押金）；栂池採用已購買的早割票價。",
+      "標高、雪道數、最長滑道及初／中／高比例以 Hakuba Valley 官方為準；雪道總長及索道資料以 skiresort.info 為準，人行輸送帶不計入索道數。",
+      "其他雪場的住宿價為旺季（1–2 月）每房每晚參考區間，須以訂房網站即時報價為準。",
+      "地圖標記是約略位置，可能相差數百米；導航請用 Google Maps 按鈕。"
     ],
     "valleyPass": {
       "name": "Hakuba Valley All-Mountain Day Pass",
@@ -23,7 +20,7 @@
     "exchangeRate": {
       "pair": "JPY/HKD",
       "rate": 0.0498,
-      "rateDate": "2026-09 用戶提供",
+      "rateDate": "2026-09",
       "status": "verified",
       "api": "https://open.er-api.com/v6/latest/JPY",
       "note": "頁面載入時嘗試取得即時匯率；失敗則用此後備值。用戶可在預算試算內手動修改。"
@@ -41,7 +38,7 @@
           "priceHKD": 628,
           "durationMin": "約 440",
           "status": "verified",
-          "checked": "2026-11 用戶截圖",
+          "checked": "2026-11 截圖核實",
           "url": "https://www.kkday.com/zh-hk/product/153935"
         },
         {
@@ -109,7 +106,7 @@
           "durationMin": "60–90",
           "url": "https://visit-nagano.alpico.co.jp/zh-hant/timetable/hakuba-nagano-winter",
           "status": "verified",
-          "checked": "2026-09 用戶核實"
+          "checked": "2026-09 核實"
         },
         {
           "id": "shinjuku-bus",
@@ -284,7 +281,7 @@
       "priceHKD": 2485,
       "priceBasis": "每位成人來回",
       "status": "verified",
-      "checked": "2026-11 用戶收據核實",
+      "checked": "2026-11 收據核實",
       "yearNote": "",
       "outbound": {
         "flight": "HX604",
@@ -357,7 +354,7 @@
         "from": "香港 HKG",
         "to": "東京成田 NRT T2",
         "duration": "4 小時 05 分",
-        "note": "2 位成人之 1 改乘；按用戶提供時間；降落第 2 客運大樓（航班資料網站資料，請以訂票紀錄核實）"
+        "note": "2 位成人之 1 改乘；按訂票時間；降落第 2 客運大樓（航班資料網站資料，請以訂票紀錄核實）"
       }
     },
     "travelers": {
@@ -726,7 +723,8 @@
           ],
           "extraJPY": 5500,
           "extraNote": "的士約 ¥4,700–6,500／車（估算）",
-          "risk": "高：須 ≈14:00 前出入境大堂並換票搭 14:39 Skyliner；燒肉時間太短，入境稍慢便改為方案 B"
+          "risk": "高：須 ≈14:00 前出入境大堂並換票搭 14:39 Skyliner；燒肉時間太短，入境稍慢便改為方案 B",
+          "arrive": "20:00"
         },
         {
           "id": "B",
@@ -761,7 +759,8 @@
           ],
           "extraJPY": 5500,
           "extraNote": "的士約 ¥4,700–6,500／車（估算）",
-          "risk": "低至中：預約制巴士保證有座；如只能搭現場購票巴士，旺季可能滿座，錯過便要在長野坐的士直達（即方案 C，約 ¥25,000–35,000／車）"
+          "risk": "低至中：預約制巴士保證有座；如只能搭現場購票巴士，旺季可能滿座，錯過便要在長野坐的士直達（即方案 C，約 ¥25,000–35,000／車）",
+          "arrive": "22:05"
         },
         {
           "id": "C",
@@ -788,7 +787,8 @@
           ],
           "extraJPY": 30000,
           "extraNote": "的士／包車約 ¥25,000–35,000／車（估算，須報價）",
-          "risk": "低（但最貴）：不受巴士班次限制"
+          "risk": "低（但最貴）：不受巴士班次限制",
+          "arrive": "22:00"
         },
         {
           "id": "D",
@@ -820,7 +820,8 @@
           "extraJPY": null,
           "fareNote": "代替去程鐵路：HK$628／人（≈ ¥12,610），比鐵路 ¥13,990 平約 ¥1,380／人",
           "risk": "高：13:20 落地至 15:00 開車，扣除入境、取行李及轉往 T3，緩衝只有約 20–40 分鐘，航班稍有延誤便可能趕不上；22:20 才到，接近酒店 23:00 入住截止",
-          "url": "https://www.kkday.com/zh-hk/product/153935"
+          "url": "https://www.kkday.com/zh-hk/product/153935",
+          "arrive": "22:30"
         }
       ],
       "tips": [
@@ -1531,7 +1532,59 @@
           "label": "同行者（UO848・T2）"
         }
       ]
-    }
+    },
+    "todos": [
+      {
+        "id": "hotel-late",
+        "due": "盡快",
+        "text": "通知酒店改為約 22:05 到達（原本填 19:00–20:00）"
+      },
+      {
+        "id": "yakiniku",
+        "due": "盡快",
+        "text": "訂燒肉店：一心たん助 上野本店 3/4 16:00、2 位",
+        "url": "https://tabelog.com/tw/tokyo/A1311/A131101/13159766/"
+      },
+      {
+        "id": "alpico",
+        "due": "盡快",
+        "text": "預約 Alpico 巴士：3/4 20:30 長野 → 白馬站；3/9 08:25 白馬站 → 長野",
+        "url": "https://visit-nagano.alpico.co.jp/zh-hant/timetable/hakuba-nagano-winter-reserved"
+      },
+      {
+        "id": "shin-out",
+        "due": "2/4 10:00",
+        "text": "訂去程新幹線：HAKUTAKA 573 上野 18:10（日本時間開售）",
+        "url": "https://www.eki-net.com/"
+      },
+      {
+        "id": "shin-ret",
+        "due": "2/9 10:00",
+        "text": "訂回程新幹線：KAGAYAKI 506 長野 10:14（日本時間開售）",
+        "url": "https://www.eki-net.com/"
+      },
+      {
+        "id": "hotel-cancel",
+        "due": "2/24",
+        "text": "酒店免費取消截止（23:59 日本時間）：之前確認是否改行程"
+      },
+      {
+        "id": "taxi",
+        "due": "2 月底",
+        "text": "預約的士：3/4 21:40 白馬站；3/9 07:40 酒店（可請酒店代訂）"
+      },
+      {
+        "id": "skyliner",
+        "due": "出發前",
+        "text": "網上買 Skyliner 來回票（每人 ¥4,500），在成田換票",
+        "url": "https://www.keisei.co.jp/keisei/tetudou/skyliner/e-ticket/en/ticket/skyliner-ticket/index.php"
+      },
+      {
+        "id": "gear",
+        "due": "出發前",
+        "text": "填 Visit Japan Web；自備雪鏡、手套；安排租借雪具"
+      }
+    ]
   },
   "resorts": [
     {
@@ -1565,7 +1618,7 @@
           "chair3": 4,
           "chair2": 11
         },
-        "source": "skiresort.info 索道頁（用戶 2026-10 截圖）"
+        "source": "skiresort.info 索道頁（2026-10）"
       },
       "slopes": {
         "totalKm": 52,
@@ -1667,7 +1720,7 @@
           "chair2hsb": 1,
           "chair2": 11
         },
-        "source": "skiresort.info 索道頁（用戶 2026-10 截圖）"
+        "source": "skiresort.info 索道頁（2026-10）"
       },
       "slopes": {
         "totalKm": 22.7,
@@ -1788,7 +1841,7 @@
           "chair2": 7,
           "chair1": 1
         },
-        "source": "skiresort.info 索道頁（用戶 2026-10 截圖）",
+        "source": "skiresort.info 索道頁（2026-10）",
         "typesNote": "skiresort 仍列為 6 人纜車；岩岳官方 2024-12 已更新為 10 人座 Gondola Noah（最大 2,460 人/時），總運力或已高於 14,600"
       },
       "slopes": {
@@ -1862,7 +1915,7 @@
           "currency": "HKD",
           "cancellable": false,
           "url": "https://www.kkday.com/zh-hk/product/259382-hakuba-iwatake-ski-resort-lift-ticket-nagano-japan",
-          "checked": "2026-09 用戶核實",
+          "checked": "2026-09 核實",
           "note": "KKday 產品名為「纜車票及裝備租借」，價格可能已含裝備租借，請於頁面確認所選方案"
         },
         {
@@ -1872,7 +1925,7 @@
           "currency": "HKD",
           "cancellable": false,
           "url": "https://www.kkday.com/zh-hk/product/259382-hakuba-iwatake-ski-resort-lift-ticket-nagano-japan",
-          "checked": "2026-09 用戶核實",
+          "checked": "2026-09 核實",
           "note": "同上，可能已含裝備租借"
         }
       ]
@@ -1934,7 +1987,7 @@
         "season": "已購買 早割ランチパック 1 日券（大人，含餐券）：8 張 ¥60,000（2 人 × 4 日）",
         "url": "https://tsugaike.nippon-ski.com/ja/earley-lift-ticket.html",
         "status": "verified",
-        "checked": "2026-11 用戶已購買",
+        "checked": "2026-11 已購買",
         "priceType": "purchased",
         "purchased": {
           "product": "早割ランチパック 1日券 大人",
@@ -1984,7 +2037,7 @@
           "perNightJPY": 21560,
           "address": "長野県北安曇郡小谷村大字千国乙12840-1",
           "googleMapsUrl": "https://www.google.com/maps/search/?api=1&query=%E6%99%B4%E3%83%AC%E3%83%AB%E5%AE%B6%20%E6%A0%82%E6%B1%A0",
-          "checked": "2026-11 用戶已購買",
+          "checked": "2026-11 已購買",
           "room": "標準雙床房",
           "guests": 2,
           "subtotalJPY": 98000,
@@ -2018,7 +2071,7 @@
           "currency": "JPY",
           "cancellable": false,
           "url": "https://tsugaike.nippon-ski.com/ja/earley-lift-ticket.html",
-          "checked": "2026-11 用戶已購買",
+          "checked": "2026-11 已購買",
           "note": "2 人 × 4 日；每張 ¥7,500 = 早割 1 日券 + 餐券"
         },
         {
@@ -2028,7 +2081,7 @@
           "currency": "JPY",
           "cancellable": false,
           "url": "https://www.tsugaike.gr.jp/winter/wp-content/uploads/2022/12/tsugaike2022-23.pdf",
-          "checked": "2026-09 用戶核實",
+          "checked": "2026-09 核實",
           "note": "來源為 2022-23 季價目表，2026-27 季價格可能已調整；折合每日 ¥4,000"
         },
         {
@@ -2038,7 +2091,7 @@
           "currency": "JPY",
           "cancellable": false,
           "url": null,
-          "checked": "2026-11 用戶收據核實",
+          "checked": "2026-11 收據核實",
           "note": "2027-03-04 至 03-09；房價 ¥98,000 ＋ 稅 ¥9,800；2027-02-24 23:59 前免費取消"
         },
         {
@@ -2048,8 +2101,8 @@
           "currency": "HKD",
           "cancellable": false,
           "url": null,
-          "checked": "2026-09 用戶核實",
-          "note": "用戶估算"
+          "checked": "2026-09 核實",
+          "note": "估算"
         }
       ]
     },
@@ -2082,7 +2135,7 @@
           "chair4": 3,
           "chair2": 5
         },
-        "source": "skiresort.info 索道頁（用戶 2026-10 截圖）"
+        "source": "skiresort.info 索道頁（2026-10）"
       },
       "slopes": {
         "totalKm": 15.9,
