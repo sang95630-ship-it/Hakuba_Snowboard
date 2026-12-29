@@ -302,6 +302,31 @@ const yen = n => '¥' + Math.round(n).toLocaleString('en-US');
   const dgList = rp.diagrams;
   eq(dgList.length, 6, '輪播共 6 張（2 張路線圖 + 4 張時刻表）');
   eq(await page.locator('#route figure').count(), 0, '舊並排圖已改為輪播');
+  // 時刻表並列比較（電腦版）
+  const tt = page.locator('#ttBoard'), bd = data.meta.routePlan.board, ttTables = data.meta.arrivalTracker.tables;
+  eq(await tt.locator('.tt-col').count(), 3, '時刻表並列 3 欄');
+  ok(await tt.isVisible(), '電腦版顯示時刻表並列');
+  const tops = await tt.locator('.tt-shot').evaluateAll(e => e.map(x => x.getBoundingClientRect().top));
+  ok(Math.max(...tops) - Math.min(...tops) < 6, '3 張時刻表頂部對齊');
+  for (const pl of bd.plans) {
+    const [d1, a1] = pl.sky.replace('T2 ', '').split(' → '), [d2, a2] = pl.shin.split(' → ');
+    ok(ttTables[pl.id === 'M' ? 'skylinerT2' : 'skyliner'].some(x => x.dep === d1 && x.arr === a1), `${pl.name} Skyliner 與時刻表一致`);
+    ok(ttTables.shinkansen.some(x => x.dep === d2 && x.arr === a2), `${pl.name} 新幹線與時刻表一致`);
+    if (!pl.bus.startsWith('的士')) { const [d3, a3] = pl.bus.split(' → '); ok(ttTables.alpico.some(x => x.dep === d3 && x.arr === a3), `${pl.name} 巴士與時刻表一致`); }
+  }
+  // 高亮列號對應的班次（裁剪圖第 0 列：Skyliner 13:59、新幹線上野 16:30）
+  const base = (t, dep) => ttTables[t].findIndex(x => x.dep === dep);
+  const skyDep = i => ttTables.skyliner[base('skyliner', '13:59') + i].dep, shDep = i => ttTables.shinkansen[base('shinkansen', '16:30') + i].dep;
+  eq(skyDep(bd.columns[0].marks.find(m => m.tone === 'main').row), '14:59', '已選 Skyliner 高亮在 14:59');
+  for (const m of bd.columns[1].marks) { const t = (m.label.match(/上野 (\d\d:\d\d)/) || [, '18:46'])[1]; eq(shDep(m.row), t, `新幹線高亮列「${m.label}」`); }
+  await tt.locator('[data-tt=A]').click();
+  eq(await tt.locator('.tt-tag:not(.tt-off)').count(), 3, '只看方案 A：3 個高亮');
+  await tt.locator('[data-tt=A]').click();
+  eq(await tt.locator('.tt-off').count(), 0, '再撳一次回復全部');
+  await tt.locator('.tt-pic').nth(1).click();
+  ok(await page.locator('#lightbox').isVisible(), '撳裁剪圖開啟原圖');
+  ok((await page.locator('#lbCaption').textContent()).includes('北陸新幹線'), '原圖為新幹線時刻表');
+  await page.keyboard.press('Escape');
   const rc = page.locator('#routeCarousel');
   eq(await rc.locator('.carousel-slide').count(), 6, '輪播 6 張卡');
   eq(JSON.stringify(await rc.locator('.carousel-slide img').evaluateAll(x => x.map(e => e.getAttribute('src')))), JSON.stringify(dgList.map(d => d.src)), '輪播圖片次序');

@@ -664,7 +664,232 @@
           "alt": "Alpico 長野站東口 → 白馬八方巴士總站冬季時刻表（現場購票），尾班 20:30",
           "sourceUrl": "https://visit-nagano.alpico.co.jp/zh-hant/timetable/hakuba-nagano-winter"
         }
-      ]
+      ],
+      "board": {
+        "title": "時刻表並列比較（去程 04/03）",
+        "note": "按乘車次序由左至右。圖片由原時刻表裁剪，只保留相關時段及車站；撳圖可看完整原圖。",
+        "plans": [
+          {
+            "id": "B",
+            "name": "方案 B（已選）",
+            "sky": "14:59 → 15:43",
+            "meal": "16:00–17:40",
+            "shin": "18:10 → 19:40",
+            "wait": "50 分鐘",
+            "bus": "20:30 → 21:40",
+            "hotel": "≈22:05"
+          },
+          {
+            "id": "A",
+            "name": "方案 A",
+            "sky": "14:39 → 15:23",
+            "meal": "15:40–16:15",
+            "shin": "16:30 → 17:44",
+            "wait": "36 分鐘",
+            "bus": "18:20 → 19:35",
+            "hotel": "≈20:00"
+          },
+          {
+            "id": "C",
+            "name": "方案 C",
+            "sky": "14:59 → 15:43",
+            "meal": "16:00–18:45",
+            "shin": "19:10 → 20:40",
+            "wait": "—",
+            "bus": "的士 ≈20:45",
+            "hotel": "≈22:00"
+          },
+          {
+            "id": "M",
+            "name": "同行者（UO848）",
+            "sky": "T2 16:02 → 16:43",
+            "meal": "≈16:55 加入",
+            "shin": "18:10 → 19:40",
+            "wait": "50 分鐘",
+            "bus": "20:30 → 21:40",
+            "hotel": "≈22:05"
+          }
+        ],
+        "columns": [
+          {
+            "key": "sky",
+            "title": "① Skyliner 成田 → 京成上野",
+            "sub": "按離開入境大堂時間選車，已預留 20 分鐘步行及換票",
+            "img": {
+              "src": "assets/route/crop-skyliner.webp",
+              "width": 250,
+              "height": 457
+            },
+            "full": "assets/route/tt-skyliner.webp",
+            "alt": "Skyliner 時刻表裁剪：T1 13:59 至 17:19 開車，到京成上野時間",
+            "axis": "row",
+            "head": 91,
+            "size": 33.27,
+            "marks": [
+              {
+                "row": 2,
+                "plan": "A",
+                "tone": "alt",
+                "label": "A · ≤14:19 出大堂",
+                "cell": [
+                  53,
+                  118
+                ]
+              },
+              {
+                "row": 3,
+                "plan": "BC",
+                "tone": "main",
+                "label": "B・C · ≤14:39 出大堂",
+                "cell": [
+                  53,
+                  118
+                ]
+              },
+              {
+                "row": 4,
+                "plan": "B",
+                "tone": "alt",
+                "label": "B 稍遲 · ≤14:53 出大堂",
+                "cell": [
+                  53,
+                  118
+                ]
+              },
+              {
+                "row": 5,
+                "plan": "M",
+                "tone": "mate",
+                "label": "同行者 入境快",
+                "cell": [
+                  118,
+                  183
+                ]
+              },
+              {
+                "row": 6,
+                "plan": "M",
+                "tone": "mate",
+                "label": "同行者 預計 · T2",
+                "cell": [
+                  118,
+                  183
+                ],
+                "strong": true
+              },
+              {
+                "row": 7,
+                "plan": "M",
+                "tone": "mate",
+                "label": "同行者 稍遲",
+                "cell": [
+                  118,
+                  183
+                ]
+              },
+              {
+                "row": 10,
+                "plan": "M",
+                "tone": "warn",
+                "label": "同行者 最遲·無燒肉",
+                "cell": [
+                  118,
+                  183
+                ]
+              }
+            ]
+          },
+          {
+            "key": "shin",
+            "title": "② 北陸新幹線 → 長野",
+            "sub": "圖中為東京開車時間；上野開車約遲 6 分鐘，見右方標示",
+            "img": {
+              "src": "assets/route/crop-shinkansen.webp",
+              "width": 385,
+              "height": 560
+            },
+            "full": "assets/route/tt-hokuriku-shinkansen.webp",
+            "alt": "北陸新幹線時刻表裁剪：東京 16:24 至 19:04 開車，到長野時間",
+            "axis": "row",
+            "head": 56,
+            "size": 56,
+            "marks": [
+              {
+                "row": 0,
+                "plan": "A",
+                "tone": "alt",
+                "label": "A · 上野 16:30"
+              },
+              {
+                "row": 5,
+                "plan": "BM",
+                "tone": "main",
+                "label": "B · 上野 18:10"
+              },
+              {
+                "row": 6,
+                "plan": "BM",
+                "tone": "alt",
+                "label": "B 後備 · 上野 18:30"
+              },
+              {
+                "row": 7,
+                "plan": "BM",
+                "tone": "warn",
+                "label": "勿選 · 接巴士只剩 6 分"
+              },
+              {
+                "row": 8,
+                "plan": "C",
+                "tone": "alt",
+                "label": "C · 上野 19:10"
+              }
+            ]
+          },
+          {
+            "key": "bus",
+            "title": "③ Alpico 巴士 長野 → 白馬",
+            "sub": "長野站東口 26 號乘車處；到長野後至少預留 15 分鐘",
+            "img": {
+              "src": "assets/route/crop-alpico.webp",
+              "width": 415,
+              "height": 230
+            },
+            "full": "assets/route/tt-alpico-nagano-hakuba.webp",
+            "alt": "Alpico 巴士時刻表裁剪：長野站東口 17:00、17:10、18:20、20:30 開車，到白馬八方時間；不停栂池高原",
+            "axis": "col",
+            "head": 0,
+            "marks": [
+              {
+                "row": 0,
+                "plan": "A",
+                "tone": "alt",
+                "label": "A",
+                "x": [
+                  285.5,
+                  350
+                ]
+              },
+              {
+                "row": 1,
+                "plan": "BM",
+                "tone": "main",
+                "label": "B 尾班",
+                "x": [
+                  350,
+                  415
+                ]
+              }
+            ],
+            "extra": [
+              "圖中是**現場購票**班次，只到白馬八方，不停栂池。",
+              "方案 B 首選**預約制**巴士：同為 20:30 開，21:37 到白馬站前，保證有座。",
+              "方案 C 不坐巴士，由長野站坐預約的士直達酒店。",
+              "下車後轉的士約 20 分鐘到酒店；酒店 23:00 截止入住。"
+            ]
+          }
+        ]
+      }
     },
     "selectedResort": "tsugaike",
     "trip": {
