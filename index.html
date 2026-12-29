@@ -604,7 +604,7 @@ footer p+p{margin-top:.3rem}
         </svg>
       </div>
       <div class="brand-text">
-        <strong>3/4 – 3/9 · 2 位成人 · 栂池</strong>
+        <strong>04/03 – 09/03 · 2 位成人 · 栂池</strong>
         <span>栂池滑雪之旅</span>
       </div>
     </a>
@@ -664,6 +664,8 @@ footer p+p{margin-top:.3rem}
 /* ===== HELPERS ===== */
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
+// 日期一律以 dd/mm/yyyy 顯示；資料檔的純日期欄位保留 ISO 格式
+const dmy = s => String(s ?? '').replace(/(\d{4})-(\d\d)-(\d\d)/g, '$3/$2/$1');
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const safeUrl = u => (typeof u === 'string' && /^https?:\/\//i.test(u)) ? u : '#';
 const isNum = v => typeof v === 'number' && Number.isFinite(v);
@@ -771,7 +773,7 @@ function render(data){
     stayHTML(R),
     `</details>`
   ].join('');
-  $('#footer').innerHTML = `<p>資料整理：${esc(meta.compiled)} · 已購項目按收據；其他雪場雪票為 2026-27 季大人 1 日券 · 估算數字已標示「估算」。</p>
+  $('#footer').innerHTML = `<p>資料整理：${esc(dmy(meta.compiled))} · 已購項目按收據；其他雪場雪票為 2026-27 季大人 1 日券 · 估算數字已標示「估算」。</p>
     <p>來源：skiresort、各雪場官網、Hakuba Valley 官方、Alpico · 地圖 © OpenStreetMap contributors · 本站僅供參考，出發前請以官方公佈為準。</p>`;
 
   initCarousel(R);
@@ -852,19 +854,19 @@ function heroHTML(R, meta){
     <div>
       <span class="eyebrow">HAKUBA VALLEY · 2026-27 · 已決定雪場</span>
       <h1>${esc(trip.title || sel.name)}</h1>
-      <p class="hero-body">${esc(trip.start)} 至 ${esc(trip.end)} · ${t.people} 人 · 住 ${trip.nights} 晚、滑雪 ${trip.skiDays} 天（${esc(trip.skiDates)}）。機票及雪票已付款，酒店已預訂。</p>
+      <p class="hero-body">${esc(dmy(trip.start))} 至 ${esc(dmy(trip.end))} · ${t.people} 人 · 住 ${trip.nights} 晚、滑雪 ${trip.skiDays} 天（${esc(trip.skiDates)}）。機票及雪票已付款，酒店已預訂。</p>
       <div class="stats">
         <div class="stat-card"><span>雪場</span><strong>${esc(sel.name)}</strong><small>初學 ${'★'.repeat(sel.beginnerScore)} · 雪道 ${sel.slopes.totalKm} km</small></div>
-        <div class="stat-card"><span>日期（2027）</span><strong>3/4 – 3/9</strong><small>週四至週二 · ${trip.nights} 晚 · 滑雪 ${trip.skiDays} 天</small></div>
+        <div class="stat-card"><span>日期（2027）</span><strong>04/03 – 09/03</strong><small>週四至週二 · ${trip.nights} 晚 · 滑雪 ${trip.skiDays} 天</small></div>
         <div class="stat-card"><span>已購買／已預訂（${t.people} 人）</span><strong>≈ ${liveHkd(t.hotel, t.rate, t.paidHkd)}</strong><small>機票、酒店、雪票合共 ≈ ${yen(t.jpy)}</small></div>
-        <div class="stat-card"><span>酒店免費取消至</span><strong>2027-02-24</strong><small>23:59 日本時間，之後須付全額</small></div>
+        <div class="stat-card"><span>酒店免費取消至</span><strong>24/02/2027</strong><small>23:59 日本時間，之後須付全額</small></div>
       </div>
       <div class="card hero-aside">
         <h2>行程重點</h2>
         <ul class="note-list">
-          <li><strong>3/4</strong> 08:10 香港 T2 出發 → 13:20 成田 → 上野吃燒肉 → 約 22:05 入住 ${esc(h.name || '酒店')}</li>
-          <li><strong>3/5–3/8</strong> 栂池滑雪 4 天：已購早割 1 日券＋餐券，酒店步行到雪場</li>
-          <li><strong>3/9</strong> 07:40 由酒店坐的士 → 08:25 白馬站巴士 → 12:43 到成田 → 15:20 起飛 → 19:55 抵港</li>
+          <li><strong>04/03</strong> 08:10 香港 T2 出發 → 13:20 成田 → 上野吃燒肉 → 約 22:05 入住 ${esc(h.name || '酒店')}</li>
+          <li><strong>05/03–08/03</strong> 栂池滑雪 4 天：已購早割 1 日券＋餐券，酒店步行到雪場</li>
+          <li><strong>09/03</strong> 07:40 由酒店坐的士 → 08:25 白馬站巴士 → 12:43 到成田 → 15:20 起飛 → 19:55 抵港</li>
         </ul>
       </div>
     </div>
@@ -920,8 +922,8 @@ function bookedHTML(R, meta){
     <div class="booked-grid">
       ${f ? `<article class="card bk-card">
         <div class="bk-head"><span class="bk-icon" aria-hidden="true">✈️</span><h3>機票</h3><span class="pill">${esc(f.fareClass || '')}</span></div>
-        ${row('去程', `${esc(f.outbound.flight)} · 3/4 ${esc(f.outbound.dep)} 香港 T2 → ${esc(f.outbound.arr)} 成田`)}
-        ${row('回程', `${esc(f.return.flight)} · 3/9 ${esc(f.return.dep)} 成田 → ${esc(f.return.arr)} 香港`)}
+        ${row('去程', `${esc(f.outbound.flight)} · 04/03 ${esc(f.outbound.dep)} 香港 T2 → ${esc(f.outbound.arr)} 成田`)}
+        ${row('回程', `${esc(f.return.flight)} · 09/03 ${esc(f.return.dep)} 成田 → ${esc(f.return.arr)} 香港`)}
         ${row('每位成人來回', `HK$${fmtInt(f.priceHKD)}`)}
         ${row(`${t.people} 人合共`, `HK$${fmtInt(t.flightHkd)}（≈ ${yen(t.flightHkd / t.rate)}）`)}
         <p class="hint">${esc(f.priceNote || '')}</p>
@@ -929,7 +931,7 @@ function bookedHTML(R, meta){
       ${h ? `<article class="card bk-card">
         <div class="bk-head"><span class="bk-icon" aria-hidden="true">🏨</span><h3>住宿</h3><span class="pill">${esc(h.room || '')}</span></div>
         ${row('酒店', esc(h.name))}
-        ${row('日期', `${esc(h.checkIn)} 至 ${esc(h.checkOut)}（${h.nights} 晚）`)}
+        ${row('日期', `${esc(dmy(h.checkIn))} 至 ${esc(dmy(h.checkOut))}（${h.nights} 晚）`)}
         ${row('入住／退房', `${esc(h.checkInTime)}／${esc(h.checkOutTime)}`)}
         ${row(`${h.guests || t.people} 位成人合共`, `${yen(h.totalJPY)}（≈ ${liveHkd(h.totalJPY, t.rate)}）`)}
         <p class="hint">房價 ${yen(h.subtotalJPY)} ＋ 稅 ${yen(h.taxJPY)} · 每晚 ${yen(h.perNightJPY)} · 尚未扣款，港幣按即時匯率</p>
@@ -982,7 +984,7 @@ function arrivalHTML(meta){
     ${a.restaurant ? `<article class="card arrival-restaurant" id="arrRestaurant">
       <div class="bk-head"><h3>🍖 燒肉店：${esc(a.restaurant.nameZh)}</h3><span class="pill">${esc(a.restaurant.status)}</span></div>
       <ul class="plain-list">
-        <li><strong>預約</strong>：3/4 ${esc(a.restaurant.reserve)} · ${esc(a.restaurant.hours)}</li>
+        <li><strong>預約</strong>：04/03 ${esc(a.restaurant.reserve)} · ${esc(a.restaurant.hours)}</li>
         <li><strong>地址</strong>：${esc(a.restaurant.address)}（${esc(a.restaurant.name)}）</li>
         <li><strong>套餐</strong>：${esc(a.restaurant.course)}</li>
         <li><strong>評分</strong>：${esc(a.restaurant.rating)} · 電話 <a href="tel:${esc(a.restaurant.phone.replace(/[^+\d]/g, ''))}">${esc(a.restaurant.phone)}</a></li>
@@ -1033,7 +1035,7 @@ function flightsHTML(meta){
   if (!f) return '';
   const rate = meta.exchangeRate.rate;
   const leg = (dir, x) => `<article class="card flight-card${x.label ? ' f-companion' : ''}">
-    <div class="f-head"><span class="f-dir">${dir}</span><span class="f-date">${esc(x.date)}（${esc(x.weekday)}）· ${esc(x.flight)}</span></div>
+    <div class="f-head"><span class="f-dir">${dir}</span><span class="f-date">${esc(dmy(x.date))}（${esc(x.weekday)}）· ${esc(x.flight)}</span></div>
     ${x.airline ? `<p class="hint f-air">${esc(x.airline)}</p>` : ''}
     <div class="f-route">
       <div><div class="t">${esc(x.dep)}</div><div class="p">${esc(x.from)}</div></div>
@@ -1064,7 +1066,7 @@ function routeHTML(meta){
   const icon = m => ({ flight: '✈️', train: '🚄', bus: '🚌', taxi: '🚕', food: '🍖', hotel: '🏨' }[m] || '•');
   const sum = steps => steps.reduce((a, s) => a + (isNum(s.costJPY) ? s.costJPY : 0), 0);
   const leg = (dir, x, key) => `<article class="card flight-card route-card" data-leg="${key}">
-    <div class="f-head"><span class="f-dir">${dir}</span><span class="f-date">${esc(x.date)}</span></div>
+    <div class="f-head"><span class="f-dir">${dir}</span><span class="f-date">${esc(dmy(x.date))}</span></div>
     <ol class="route-steps">${x.steps.map(st => `<li class="route-step">
       <span class="route-time">${esc(st.time)}</span>
       <span class="route-icon" aria-hidden="true">${icon(st.mode)}</span>
@@ -1078,7 +1080,7 @@ function routeHTML(meta){
 <section class="section" id="route">
   <div class="container">
     <div class="section-head"><h2>栂池往返交通 <span class="tag-est">計劃</span></h2><p>去程按已選的方案 B；車票為 JR 官方價，班次按 2026-27 冬季時刻表。</p></div>
-    <div class="arr-tabs route-tabs" role="group" aria-label="選擇去程或回程"><button type="button" data-leg="out" aria-pressed="true">去程 3/4</button><button type="button" data-leg="ret" aria-pressed="false">回程 3/9</button></div>
+    <div class="arr-tabs route-tabs" role="group" aria-label="選擇去程或回程"><button type="button" data-leg="out" aria-pressed="true">去程 04/03</button><button type="button" data-leg="ret" aria-pressed="false">回程 09/03</button></div>
     <div class="route-grid" data-show="out">${leg('去程', rp.outbound, 'out')}${leg('回程', rp.return, 'ret')}</div>
     <h3 class="sub-h">參考圖及時刻表</h3>
     ${(rp.diagrams || []).length ? `<div class="card route-carousel">
@@ -1522,8 +1524,8 @@ function initBudget(R, meta){
     const sel = r.lodging.selected;
     el('roomHint').textContent = sel
       ? (sel.totalJPY
-          ? `已預訂 ${sel.name}：${sel.nights} 晚 ${yen(sel.totalJPY)}（${sel.checkIn} 至 ${sel.checkOut}），即每晚 ${yen(sel.perNightJPY)}；房間數 = 人數 ÷ 2。可手動修改。`
-          : `預設按已選 ${sel.name}：2 人 ${sel.nights} 晚 HK$${fmtExact(sel.totalHKD['2'])}（${sel.checkIn} 至 ${sel.checkOut}），即每 2 人每晚 ≈ ${yen(r.lodging.defaultRoomPrice)}；此房源按人頭收費，多人沒有優惠，房間數 = 人數 ÷ 2。可手動修改。`)
+          ? `已預訂 ${sel.name}：${sel.nights} 晚 ${yen(sel.totalJPY)}（${dmy(sel.checkIn)} 至 ${dmy(sel.checkOut)}），即每晚 ${yen(sel.perNightJPY)}；房間數 = 人數 ÷ 2。可手動修改。`
+          : `預設按已選 ${sel.name}：2 人 ${sel.nights} 晚 HK$${fmtExact(sel.totalHKD['2'])}（${dmy(sel.checkIn)} 至 ${dmy(sel.checkOut)}），即每 2 人每晚 ≈ ${yen(r.lodging.defaultRoomPrice)}；此房源按人頭收費，多人沒有優惠，房間數 = 人數 ÷ 2。可手動修改。`)
       : `${r.name} 旺季參考：${yen(a)}–${yen(b)}／房／晚（預設取中位數，可手動修改）`;
   };
 
@@ -1657,7 +1659,7 @@ function initBudget(R, meta){
       const v = j && j.rates && j.rates.HKD;
       if (!isNum(v) || v <= 0 || v > 1) throw new Error('bad rate');
       if (document.activeElement !== el('bRate')) el('bRate').value = v.toFixed(4);
-      const when = j.time_last_update_utc ? new Date(j.time_last_update_utc).toLocaleDateString('zh-HK') : '今日';
+      const when = j.time_last_update_utc ? new Date(j.time_last_update_utc).toLocaleDateString('en-GB') : '今日';
       el('rateHint').textContent = `即時匯率（${when} 更新），只用於未付款項目；可手動修改。`;
       calc();
     })
@@ -1699,7 +1701,7 @@ function notesHTML(meta){
         <li>${meta.trip.skiDays} 日全套租借（板 + 衣 + 頭盔）約 ${yen((rt.snowboardSet.perDayTypical + rt.wearSet.perDayTypical + rt.helmet.perDayTypical) * meta.trip.skiDays)}／人，比已購的雪票還貴，建議預早網上預約。</li>
         <li>雪衣部分店舖按件計（每件約 ¥3,800／日）。</li></ul></article>
       <article class="card note-card"><h3>交通</h3><ul class="plain-list">
-        <li>機場直達巴士有 KKday SL105 及 Nagano Snow Shuttle（成田 T2 ⇄ 白馬站，2026-27 季只營運到 3/7，不涵蓋 3/9 回程）。</li>
+        <li>機場直達巴士有 KKday SL105 及 Nagano Snow Shuttle（成田 T2 ⇄ 白馬站，2026-27 季只營運到 07/03，不涵蓋 09/03 回程）。</li>
         <li>岩岳、鹿島槍沒有長野直達巴士，需在白馬轉乘谷內接駁巴士。</li>
         <li>持全山通票當日可免費乘搭谷內接駁巴士。</li></ul></article>
       <article class="card note-card"><h3>雪票</h3><ul class="plain-list">
