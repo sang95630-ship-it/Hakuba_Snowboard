@@ -45,7 +45,10 @@ const yen = n => '¥' + Math.round(n).toLocaleString('en-US');
   eq(await page.locator('.flip').count(), 5, '雪場卡 5 張');
   eq(await page.locator('.loc-item').count(), 5, '位置清單 5 項');
   eq(await page.locator('#carousel .carousel-slide').count(), 5, '輪播 5 張（其他雪場）');
-  eq(await page.locator('.hero-map .carousel-slide').count(), 1, 'Hero 只顯示栂池地圖');
+  eq(await page.locator('#todoList li').count(), data.meta.todos.length, 'Hero 待辦清單');
+  await page.locator('[data-todo="yakiniku"]').check();
+  ok((await page.textContent('#todoCount')).startsWith('1 /'), '打剔後更新進度');
+  await page.locator('[data-todo="yakiniku"]').uncheck();
   eq(await page.locator('#resortMap .leaflet-marker-icon').count(), 5, 'Leaflet 標記 5 個');
   eq(await page.locator('.stay-card').count(), 5, '住宿卡 5 張');
   for (const id of ['overview', 'booked', 'flights', 'route', 'arrival', 'tsugaike', 'budget', 'notes', 'others', 'maps', 'location', 'compare', 'lifts', 'resorts', 'stay'])
@@ -82,7 +85,11 @@ const yen = n => '¥' + Math.round(n).toLocaleString('en-US');
   eq(await page.locator('#arrival .plan-card').count(), 4, '到達日 4 個方案');
   const pd = page.locator('#arrival .plan-card[data-plan="D"]');
   const pdt = await pd.textContent();
-  for (const t of ['KKday SL105', '15:00', 'T3', '22:20', '親之原停車場', 'HK$628', '¥12,610', '2/21', '¥1,500', '23:00'])
+  eq(await page.locator('#arrival details.plan-alt').count(), 3, 'A／C／D 摺疊保留');
+  ok(!(await pd.isVisible()) && await page.isVisible('#arrival .plan-card[data-plan="B"]'), '只展開已選的方案 B');
+  await page.click('#arrival details.plan-alt:has([data-plan="D"]) > summary');
+  ok(await pd.isVisible(), '點擊可展開方案 D');
+  for (const t of ['15:00', 'T3', '22:20', '親之原停車場', 'HK$628', '¥12,610', '2/21', '¥1,500', '23:00'])
     ok(pdt.includes(t), `方案 D 含「${t}」`);
   eq(await pd.locator('a').getAttribute('href'), 'https://www.kkday.com/zh-hk/product/153935', '方案 D KKday 連結（已去除追蹤參數）');
   eq(await page.$eval('.brand-text span', el => el.textContent.trim()), '栂池滑雪之旅', '頁頂標題');
@@ -232,9 +239,9 @@ const yen = n => '¥' + Math.round(n).toLocaleString('en-US');
   console.log('\n[1b] 航班');
   const fl = data.meta.flights;
   const ftxt = await page.textContent('#flights');
-  for (const t of ['HX604', 'HX609', '08:10', '13:20', '15:20', '19:55', '4 小時 10 分', '5 小時 35 分', '2027-03-04（四）', '2027-03-09（二）', 'HKG T2', 'HKG T1', 'NRT T1', 'HK$2,485', '經濟艙', '每位成人來回', 'HK$1,148', 'HK$1,337', '已核實'])
+  for (const t of ['HX604', 'HX609', '08:10', '13:20', '15:20', '19:55', '4 小時 10 分', '5 小時 35 分', '2027-03-04（四）', '2027-03-09（二）', 'HKG T2', 'HKG T1', 'NRT T1', '已核實'])
     ok(ftxt.includes(t), `航班資料含「${t}」`);
-  ok(ftxt.includes(yen(fl.priceHKD / data.meta.exchangeRate.rate)), '機票日圓換算');
+  ok(!ftxt.includes('HK$2,485') && (await page.textContent('#booked')).includes('HK$2,485'), '機票價只在「已預訂」顯示一次');
   ok(!ftxt.includes('不一致') && !ftxt.includes('Airbnb'), '航班與住宿日期一致，沒有不一致警告');
   ok(!ftxt.includes('HX605') && !ftxt.includes('2,629'), '已移除舊航班資料');
   ok(!(await page.textContent('body')).includes('CHAN') && !(await page.textContent('body')).includes('094102'), '沒有公開乘客姓名或信用卡資料');
@@ -242,10 +249,9 @@ const yen = n => '¥' + Math.round(n).toLocaleString('en-US');
   eq(await page.$$eval('#flights li', ls => ls.filter(l => l.textContent.trim() === '。' || l.textContent.trim() === '').length), 0, '注意事項沒有空白項目');
   eq(await page.locator('.site-nav a[href="#flights"]').count(), 1, '導覽有「航班」');
   const bags = await page.$$eval('#flights .flight-card .f-bag', ps => ps.map(p => p.textContent.trim()));
-  eq(bags.length, 3, '去程、回程及機票卡均顯示行李');
+  eq(bags.length, 2, '去程、回程顯示行李');
   ok(bags[0].includes('寄艙行李 1 件 × 23 kg（每人）'), '去程：寄艙行李 1 件 × 23 kg');
   ok(bags[1].includes('寄艙行李 1 件 × 23 kg（每人）'), '回程：寄艙行李 1 件 × 23 kg');
-  ok(bags[2].includes('已含來回程寄艙行李各 1 件 × 23 kg'), '機票卡註明已含來回行李');
   eq(fl.outbound.baggage.kg + fl.return.baggage.kg, 46, '數據：來回程各 23 kg');
   // 同行者 UO848
   const coCard = page.locator('#flights .f-companion');
@@ -841,7 +847,13 @@ const yen = n => '¥' + Math.round(n).toLocaleString('en-US');
   await page.click('#lbClose');
   // 底部總額列
   await page.addStyleTag({ content: 'html{scroll-behavior:auto!important}' });
-  await page.evaluate(() => document.getElementById('bPeople').scrollIntoView({ block: 'center' }));
+  ok(!(await page.isVisible('#bPeople')) && await page.isVisible('#totalJpy'), '手機先顯示預算結果，設定摺疊');
+  ok(await page.evaluate(() => document.querySelector('#budgetResult').getBoundingClientRect().top < document.querySelector('#budgetSettings').getBoundingClientRect().top), '手機結果在設定上方');
+  await page.click('#budgetSettings > summary');
+  ok(await page.isVisible('#route [data-leg="out"].route-card') && !(await page.isVisible('#route [data-leg="ret"].route-card')), '手機交通預設只顯示去程');
+  await page.click('#route .route-tabs [data-leg="ret"]');
+  ok(!(await page.isVisible('#route [data-leg="out"].route-card')) && await page.isVisible('#route [data-leg="ret"].route-card'), '切換到回程');
+  await page.evaluate(() => document.getElementById('bTaxi').scrollIntoView({ block: 'center' }));
   await page.waitForTimeout(400);
   ok(await page.locator('#budgetSticky').isVisible(), '手機填表時顯示底部總額列');
   eq((await page.textContent('#stickyJpy')).trim(), (await page.textContent('#totalJpy')).trim(), '底部總額 = 結果總額');
@@ -918,8 +930,14 @@ const yen = n => '¥' + Math.round(n).toLocaleString('en-US');
   await page.goto(BASE); await page.waitForSelector('#compareTable tbody tr', { state: 'attached' });
   await page.waitForFunction(() => document.getElementById('rateHint').textContent.includes('即時匯率'));
   eq(await page.inputValue('#bRate'), '0.0531', '即時匯率填入');
-  const jpyNow = +(await page.textContent('#totalJpy')).replace(/[^\d]/g, '');
-  eq((await page.textContent('#totalHkd')).trim(), 'HK$' + Math.round(jpyNow * 0.0531).toLocaleString('en-US'), 'HKD 按即時匯率重算');
+  // 已付固定 0.0498、未付即時 0.0531
+  const paidH = 60000 * 0.0498 + 4970;
+  const H = v => 'HK$' + Math.round(v).toLocaleString('en-US');
+  eq((await page.textContent('#totalHkd')).trim(), H(paidH + (107800 + 66960 + 94000) * 0.0531), '總額港幣：已付固定、未付即時');
+  eq((await page.textContent('#totalJpy')).trim(), '¥428,559', '日圓總額不受即時匯率影響');
+  eq((await page.locator('.stat-card').nth(2).locator('strong').textContent()).trim(), '≈ ' + H(paidH + 107800 * 0.0531), '首屏合共同步');
+  ok((await page.textContent('#booked')).includes(H(107800 * 0.0531)) && (await page.textContent('#resultRows')).includes(H(107800 * 0.0531)), '酒店港幣兩處一致');
+  ok((await page.textContent('#booked')).includes('HK$2,988') && (await page.textContent('#resultRows')).includes('HK$2,988'), '雪票港幣固定，兩處一致');
   await page.route('https://open.er-api.com/**', r => r.fulfill({ contentType: 'application/json', body: '{"rates":{"HKD":"bad"}}' }));
   await page.reload(); await page.waitForSelector('#compareTable tbody tr', { state: 'attached' });
   await page.waitForFunction(() => document.getElementById('rateHint').textContent.includes('未能'));
