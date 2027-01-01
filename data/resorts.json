@@ -1,7 +1,7 @@
 {
   "meta": {
     "title": "Hakuba Valley 雪場比較數據",
-    "compiled": "2026-12-28",
+    "compiled": "2027-01-01",
     "currency": "JPY",
     "notes": [
       "「已核實」＝已核對官方、訂購頁面或收據；「估算」＝按路程、比例或參考價推算；「未公開」＝找不到可靠資料。",
@@ -1344,6 +1344,266 @@
           }
         ],
         "miniNote": "預約制 09:50 班次是栂池高原的開車時間。到上野後轉 JR 到日暮里（約 4 分鐘）。"
+      },
+      "returnOptions": {
+        "title": "回程其他方案：08/03 晚先回東京",
+        "note": "目標是 09/03 早上可在東京逛街。栂池酒店維持 5 晚，08/03 當晚房租已包在內。現時「已選」仍是 09/03 早上出發；決定改用前，預算及原有待辦不變。",
+        "heads": [
+          "方案",
+          "離開栂池",
+          "到東京",
+          "東京逛街",
+          "到成田 T1",
+          "車費／人"
+        ],
+        "rows": [
+          {
+            "id": "now",
+            "cells": [
+              "09/03 早上（現時已選）",
+              "09/03 07:40",
+              "11:30 上野（轉車）",
+              "沒有",
+              "12:43",
+              "¥16,740"
+            ]
+          },
+          {
+            "id": "shinjuku",
+            "cells": [
+              "① 18:00 直達新宿＋住一晚",
+              "08/03 17:07",
+              "23:13 新宿",
+              "09:30–10:50（早餐 08:00 起）",
+              "12:31",
+              "¥11,525＋酒店"
+            ]
+          },
+          {
+            "id": "nightbus",
+            "cells": [
+              "② 松本夜巴到上野",
+              "08/03 ≈19:45",
+              "05:20 上野",
+              "09:00–11:45",
+              "≈12:45",
+              "≈ ¥10,620"
+            ]
+          }
+        ],
+        "options": [
+          {
+            "id": "shinjuku",
+            "name": "① 18:00 白馬八方 → 23:13 新宿，住新宿一晚",
+            "tag": "考慮中",
+            "open": true,
+            "summary": "一程直達、不用轉車，當晚可在酒店睡覺；代價是多付一晚新宿酒店。",
+            "steps": [
+              {
+                "time": "08/03 17:07",
+                "mode": "bus",
+                "title": "Hakuba Valley 接駁巴士 栂池纜車站 → 白馬八方",
+                "detail": "17:30 到；08/03 是此班次最後一天行駛；車上不收現金，用拍卡或網上付款",
+                "costJPY": 1000,
+                "costStatus": "verified"
+              },
+              {
+                "time": "18:00",
+                "mode": "bus",
+                "title": "高速巴士 5522 白馬八方 → バスタ新宿",
+                "detail": "23:13 到，約 5 小時 13 分；中途預定在梓川、双葉服務區休息；4 列座，1 號車有廁所及插座",
+                "costJPY": 7200,
+                "costStatus": "estimate"
+              },
+              {
+                "time": "23:15",
+                "mode": "hotel",
+                "title": "步行到新宿酒店",
+                "detail": "新宿站南口／バスタ新宿步行約 3 分鐘的酒店較方便；訂房時註明約 23:30 到"
+              },
+              {
+                "time": "09/03 08:00",
+                "mode": "shop",
+                "title": "新宿早餐及逛街",
+                "detail": "ヨドバシ 西口本店 09:30 開、BicCamera 西口店 10:00 開；ルミネ、NEWoMan 大部分商店 11:00 才開"
+              },
+              {
+                "time": "11:08",
+                "mode": "train",
+                "title": "N'EX 21 新宿 → 成田機場 T1",
+                "detail": "約 12:31 到，直達；離 HX609 起飛約 2 小時 49 分。最遲搭 11:38（約 12:58 到）",
+                "costJPY": 3325,
+                "costStatus": "verified"
+              }
+            ],
+            "fareNote": "巴士為參考價：網上為變動價 ¥6,600 起，平日電話預約固定價 ¥6,400。",
+            "hotel": "酒店另計，08/03 實價待核實。可查：相鐵 Sunroute Plaza 新宿、JR 九州 Hotel Blossom 新宿（均為南口步行約 3 分鐘；後者其他日期的雙床房參考價為每房 ¥45,816 起）。",
+            "book": [
+              "高速巴士：08/02 04:00 開售（日本時間，即香港 03:00）",
+              "新宿酒店：先訂可免費取消的房",
+              "N'EX：09/02 10:00 開售（日本時間）",
+              "通知栂池酒店 08/03 傍晚離開"
+            ],
+            "risk": "18:00 是當日最後一班往新宿；大雪或塞車會延誤，要訂可深夜入住的酒店。17:07 接駁巴士滿座時，改坐的士（約 ¥5,500／車，17:15 前開出）。",
+            "links": [
+              [
+                "高速巴士訂票（Highway Bus）",
+                "https://www.highwaybus.com/rs-web01-prd-rel/gp/reservation/rsvPlanList?lineId=550"
+              ],
+              [
+                "白馬－新宿時刻及票價",
+                "https://www.alpico.co.jp/traffic/express/hakuba_shinjuku/"
+              ],
+              [
+                "接駁巴士時刻表",
+                "https://www.hakubavalley.com/en/access_en/shuttlebus_en/"
+              ],
+              [
+                "Sunroute Plaza 新宿",
+                "https://www.sotetsu-hotels.com/sunroute/plazashinjuku/"
+              ],
+              [
+                "Blossom 新宿",
+                "https://www.jrk-hotels.co.jp/Shinjuku/"
+              ]
+            ],
+            "photos": [
+              {
+                "src": "assets/route/photo-hakuba-happo-bt.webp",
+                "width": 960,
+                "height": 640,
+                "title": "上車：白馬八方巴士總站",
+                "credit": "くろふね",
+                "license": "CC BY 4.0",
+                "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+                "sourceUrl": "https://commons.wikimedia.org/wiki/File:白馬八方バスターミナル20210425-IMG_2945.jpg"
+              },
+              {
+                "src": "assets/route/photo-keio-highway-bus.webp",
+                "width": 960,
+                "height": 640,
+                "title": "京王高速巴士（車款示意）",
+                "credit": "江戸前鰻",
+                "license": "CC BY 4.0",
+                "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+                "sourceUrl": "https://commons.wikimedia.org/wiki/File:KeioBus51602_SawayakaShinsyu.jpeg",
+                "note": "圖中為上高地線"
+              },
+              {
+                "src": "assets/route/photo-busta-shinjuku.webp",
+                "width": 960,
+                "height": 720,
+                "title": "下車：バスタ新宿",
+                "credit": "江戸前鰻",
+                "license": "CC BY 3.0",
+                "licenseUrl": "https://creativecommons.org/licenses/by/3.0/",
+                "sourceUrl": "https://commons.wikimedia.org/wiki/File:Shinjuku_Expressway_Bus_Terminal_2020.JPG"
+              },
+              {
+                "src": "assets/route/tt-hakuba-shinjuku.webp",
+                "width": 1489,
+                "height": 754,
+                "title": "時刻表：白馬 → 新宿（已標示 18:00 班次）",
+                "credit": "Alpico 交通",
+                "sourceUrl": "https://www.alpico.co.jp/traffic/express/hakuba_shinjuku/"
+              },
+              {
+                "src": "assets/route/tt-shuttle-v2-south.webp",
+                "width": 1500,
+                "height": 650,
+                "title": "時刻表：栂池 → 白馬八方接駁巴士（節錄，已標示 17:07）",
+                "credit": "Hakuba Valley",
+                "sourceUrl": "https://www.hakubavalley.com/en/access_en/shuttlebus_en/"
+              }
+            ]
+          },
+          {
+            "id": "nightbus",
+            "name": "② 松本夜行巴士到上野",
+            "tag": "後備",
+            "open": false,
+            "summary": "最平，而且可以較遲離開；代價是在車上過夜。",
+            "steps": [
+              {
+                "time": "08/03 ≈19:45",
+                "mode": "taxi",
+                "title": "的士 栂池酒店 → 白馬站",
+                "detail": "約 20–25 分鐘；約 ¥5,500／車，2 人分攤",
+                "costJPY": 2750,
+                "costStatus": "estimate"
+              },
+              {
+                "time": "20:20",
+                "mode": "train",
+                "title": "JR 大糸線 白馬 → 松本",
+                "detail": "信濃大町 20:56 到、21:53 轉車；22:44 到松本",
+                "costJPY": 1221,
+                "costStatus": "verified"
+              },
+              {
+                "time": "23:15",
+                "mode": "bus",
+                "title": "京成夜行巴士 松本巴士總站 → 京成上野站",
+                "detail": "05:20 到；11 號站台；3 列座，1 號車有廁所及插座",
+                "costJPY": 4400,
+                "costStatus": "estimate"
+              },
+              {
+                "time": "09/03 06:00",
+                "mode": "shop",
+                "title": "上野洗澡、早餐、逛街",
+                "detail": "行李先放京成上野站儲物櫃；鶯谷「萩の湯」朝湯 06:00–09:00；商店約 09:00–10:00 開"
+              },
+              {
+                "time": "12:00",
+                "mode": "train",
+                "title": "Skyliner 京成上野 → 成田機場 T1",
+                "detail": "約 12:45 到",
+                "costJPY": 2250,
+                "costStatus": "verified"
+              }
+            ],
+            "fareNote": "夜巴為最高 S 級網上價；3 月票價日曆未公布。儲物櫃及洗澡約 ¥1,500 另計。",
+            "book": [
+              "夜行巴士：08/02 09:00 開售（日本時間，即香港 08:00）",
+              "的士：08/03 19:45（可請酒店代訂）"
+            ],
+            "risk": "20:20 是唯一接得上夜巴的 JR；大雪停駛便趕不上。候車室晚上已關門，要在半露天站台等約 30 分鐘。",
+            "links": [
+              [
+                "夜巴訂票（繁中）",
+                "https://japanbusonline.com/zh-tw/CourseSearch/11200340001"
+              ],
+              [
+                "夜巴時刻及票價",
+                "https://www.alpico.co.jp/traffic/express/nagano_chiba/"
+              ]
+            ],
+            "photos": [
+              {
+                "src": "assets/route/photo-nagano-chiba-nightbus.webp",
+                "width": 960,
+                "height": 720,
+                "title": "長野・千葉線夜行巴士",
+                "credit": "Comyu",
+                "license": "CC BY-SA 4.0",
+                "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+                "sourceUrl": "https://commons.wikimedia.org/wiki/File:Narita_Airport_Transport_606_Nagano_and_Chiba_Line_Selega_HD.jpg",
+                "note": "現由京成巴士千葉East營運，車身或已不同"
+              },
+              {
+                "src": "assets/route/photo-matsumoto-bt.webp",
+                "width": 960,
+                "height": 720,
+                "title": "上車：松本巴士總站",
+                "credit": "Tohnass",
+                "license": "CC BY-SA 4.0",
+                "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+                "sourceUrl": "https://commons.wikimedia.org/wiki/File:Matsumoto_BusTerminal_Front_2018.jpg"
+              }
+            ]
+          }
+        ]
       }
     },
     "selectedResort": "tsugaike",
@@ -2236,6 +2496,12 @@
         "due": "04/02 10:00",
         "text": "訂去程新幹線：HAKUTAKA 573 上野 18:10（日本時間開售）",
         "url": "https://www.eki-net.com/"
+      },
+      {
+        "id": "return-pick",
+        "due": "08/02 前",
+        "text": "決定回程：09/03 早上出發，還是 08/03 晚先回東京（18:00 新宿巴士於 08/02 開售）",
+        "url": "https://www.highwaybus.com/rs-web01-prd-rel/gp/reservation/rsvPlanList?lineId=550"
       },
       {
         "id": "shin-ret",

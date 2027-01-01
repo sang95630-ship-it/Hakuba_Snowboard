@@ -74,7 +74,7 @@ const yen = n => '¥' + Math.round(n).toLocaleString('en-US');
     const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT), bad = [];
     const scan = s => {
       if (/20\d\d[-/]\d{1,2}[-/]\d/.test(s)) bad.push(s);
-      for (const m of s.matchAll(/(?<![\w/.])(\d{1,2})\/(\d{1,2})(?!\d)/g)) if (!/^\d\d\/\d\d$/.test(m[0]) || !['02', '03', '09', '11', '12'].includes(m[2])) bad.push(s);
+      for (const m of s.matchAll(/(?<![\w/.])(\d{1,2})\/(\d{1,2})(?!\d)/g)) if (!/^\d\d\/\d\d$/.test(m[0]) || !['01', '02', '03', '09', '11', '12'].includes(m[2])) bad.push(s);
     };
     while (w.nextNode()) if (!w.currentNode.parentElement.closest('script,style')) scan(w.currentNode.data);
     document.querySelectorAll('[alt],[title],[aria-label]').forEach(e => ['alt', 'title', 'aria-label'].forEach(k => e.getAttribute(k) && scan(e.getAttribute(k))));
@@ -351,6 +351,37 @@ const yen = n => '¥' + Math.round(n).toLocaleString('en-US');
   ok(await page.locator('#lightbox').isVisible(), '撳回程圖開啟完整時刻表');
   await page.keyboard.press('Escape');
   await page.locator('[data-tt-tab="0"]').click();
+  // 回程其他方案（08/03 晚先回東京）
+  {
+    const ro = rp.returnOptions, root = page.locator('#returnOptions'), rows = id => ro.rows.find(r => r.id === id).cells;
+    eq(await root.locator('tbody tr').count(), 3, '回程比較表：現時方案 + 2 個選擇');
+    eq(await root.locator('.ro-opt').count(), ro.options.length, '回程其他方案數目');
+    ok(await root.locator('[data-ro="shinjuku"]').evaluate(e => e.open) && !(await root.locator('[data-ro="nightbus"]').evaluate(e => e.open)), '新宿方案展開、夜巴方案收起');
+    for (const o of ro.options) {
+      const box = root.locator(`[data-ro="${o.id}"]`), s = o.steps.reduce((a, x) => a + (x.costJPY || 0), 0);
+      eq(await box.locator('.route-step').count(), o.steps.length, `${o.id} 步驟數`);
+      eq((await box.locator('.ro-total strong').textContent()).trim(), yen(s), `${o.id} 車費小計`);
+      ok(Math.abs(+rows(o.id)[5].match(/¥([\d,]+)/)[1].replace(',', '') - s) < 10, `${o.id} 比較表車費與步驟一致`);
+      for (const p of o.photos) {
+        const f = path.join(REPO, p.src);
+        ok(fs.existsSync(f) && fs.statSync(f).size > 5000, `相片存在：${p.src}`);
+        ok(p.credit && p.sourceUrl && (p.src.includes('/tt-') || (p.license && p.licenseUrl)), `相片有出處及授權：${p.title}`);
+      }
+    }
+    eq(rows('now')[5], yen(rp.return.steps.reduce((a, x) => a + (x.costJPY || 0), 0)), '現時方案車費與回程卡一致');
+    const txt = await root.textContent();
+    for (const k of ['18:00', '23:13', '17:07', '11:08', '¥7,200', '08/02 04:00']) ok(txt.includes(k), `新宿方案包含 ${k}`);
+    await root.locator('[data-ro-lb]').first().click();
+    await page.waitForSelector('#lightbox.open');
+    ok((await page.textContent('#lbCaption')).startsWith(ro.options[0].photos[0].title), '撳相片放大');
+    await page.keyboard.press('Escape');
+    await root.locator('[data-ro="nightbus"] > summary').click();
+    await root.locator('[data-ro="nightbus"] [data-ro-lb]').first().click();
+    await page.waitForSelector('#lightbox.open');
+    ok((await page.textContent('#lbCaption')).includes(ro.options[1].photos[0].title), '夜巴相片放大次序正確');
+    await page.keyboard.press('Escape');
+    await root.locator('[data-ro="nightbus"] > summary').click();
+  }
   const rc = page.locator('#routeCarousel');
   eq(await rc.locator('.carousel-slide').count(), 6, '輪播 6 張卡');
   eq(JSON.stringify(await rc.locator('.carousel-slide img').evaluateAll(x => x.map(e => e.getAttribute('src')))), JSON.stringify(dgList.map(d => d.src)), '輪播圖片次序');

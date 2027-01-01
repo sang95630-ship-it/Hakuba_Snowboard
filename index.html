@@ -618,6 +618,37 @@ footer p+p{margin-top:.3rem}
 .arr-side>.card{margin:0}
 .arr-main .arrival-common{margin:0;border-bottom:1px dashed var(--color-divider)}
 .arrival-restaurant .link-row{margin-top:.7rem}
+.ro-note{margin-bottom:var(--space-3)}
+.ro-cmp{padding:var(--space-3) var(--space-4);margin-bottom:var(--space-3)}
+.ro-cmp table{width:100%;min-width:0;border-collapse:collapse;font-size:var(--text-sm);font-variant-numeric:tabular-nums}
+.ro-cmp th,.ro-cmp td{padding:.5rem .6rem;text-align:left;border-bottom:1px solid var(--color-divider);white-space:normal;position:static;background:none}
+.ro-cmp table thead th{background:none;color:var(--color-text-muted);font-weight:600}
+.ro-cmp tbody tr:last-child>*{border-bottom:0}
+.ro-cmp tr[data-ro-row="shinjuku"]{background:var(--color-primary-highlight)}
+.ro-opt{margin:0 0 var(--space-3)}
+.ro-photos{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,190px),1fr));gap:var(--space-3);margin:var(--space-3) 0}
+.ro-photo button{display:block;width:100%;padding:0;cursor:zoom-in;border-radius:.6rem;overflow:hidden;background:#fff}
+.ro-photo img{width:100%;height:auto;aspect-ratio:3/2;object-fit:cover}
+.ro-photo img[src*="/tt-"]{object-fit:contain}
+.ro-photo p{font-size:var(--text-xs);line-height:1.45;margin-top:.35rem}
+.ro-photo p>*{display:block}
+.ro-photo small{color:var(--color-text-muted)}
+.ro-photo a{text-decoration:underline}
+.ro-body{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:var(--space-5);align-items:start}
+.ro-side{display:grid;gap:.6rem}
+.ro-total{font-size:var(--text-sm)}
+.ro-links{display:flex;flex-wrap:wrap;gap:.4rem}
+.ro-links .btn{font-size:var(--text-xs);padding:.4rem .8rem;min-height:36px}
+@media(max-width:760px){
+  .ro-body{grid-template-columns:minmax(0,1fr)}
+  .ro-photos{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .ro-cmp thead{display:none}
+  .ro-cmp tr{display:grid;grid-template-columns:1fr 1fr;padding:.5rem .4rem;border-bottom:1px solid var(--color-divider)}
+  .ro-cmp tbody tr:last-child{border-bottom:0}
+  .ro-cmp tr>*{border:0;padding:.15rem .2rem}
+  .ro-cmp tr>th{grid-column:1/-1}
+  .ro-cmp td::before{content:attr(data-label) "：";color:var(--color-text-muted);font-size:var(--text-xs)}
+}
 .route-tabs{display:none}
 .arr-tabs button[aria-pressed="true"]{background:var(--color-primary);border-color:var(--color-primary);color:#fff}
 .route-carousel .carousel-slide{aspect-ratio:21/9;max-height:440px}
@@ -848,6 +879,7 @@ function render(data){
   initBudget(R, meta);
   initLightboxTriggers(R);
   initTtBoard(meta);
+  initReturnOptions(meta);
   initRouteCarousel(meta);
   initArrivalTabs(meta);
   initScrollSpy();
@@ -1125,10 +1157,36 @@ function flightsHTML(meta){
 }
 
 /* ----- ROUTE PLAN ----- */
+// 回程其他方案：比較表 + 每個方案的步驟、訂票及相片
+function returnOptionsHTML(ro, meta, icon){
+  if (!ro) return '';
+  let n = 0;
+  const sum = o => o.steps.reduce((a, s) => a + (isNum(s.costJPY) ? s.costJPY : 0), 0);
+  const photo = p => `<div class="ro-photo"><button type="button" data-ro-lb="${n++}" aria-label="放大：${esc(p.title)}"><img src="${esc(p.src)}" width="${p.width}" height="${p.height}" alt="${esc(p.title)}" loading="lazy" decoding="async"></button>
+      <p><strong>${esc(p.title)}</strong>${p.note ? `<span>${esc(p.note)}</span>` : ''}<small>${p.license ? '相片' : '來源'}：<a href="${esc(safeUrl(p.sourceUrl))}" target="_blank" rel="noopener noreferrer">${esc(p.credit)}</a>${p.license ? ` · <a href="${esc(safeUrl(p.licenseUrl))}" target="_blank" rel="noopener noreferrer">${esc(p.license)}</a>` : ''}</small></p></div>`;
+  const opt = o => `<details class="card fold ro-opt" data-ro="${esc(o.id)}"${o.open ? ' open' : ''}><summary><span>${esc(o.name)}</span><small>${esc(o.tag)} · 車費 ${yen(sum(o))}／人${o.hotel ? '＋酒店' : ''}</small></summary>
+      <p>${esc(o.summary)}</p>
+      <div class="ro-photos">${o.photos.map(photo).join('')}</div>
+      <div class="ro-body"><ol class="route-steps">${o.steps.map(st => `<li class="route-step"><span class="route-time">${esc(st.time)}</span><span class="route-icon" aria-hidden="true">${icon(st.mode)}</span><span class="route-body"><strong>${esc(st.title)}</strong><small>${esc(st.detail)}${isNum(st.costJPY) ? ` · ${yen(st.costJPY)}／人 ${st.costStatus === 'verified' ? tagOk : tagEst}` : ''}</small></span></li>`).join('')}</ol>
+      <div class="ro-side"><p class="ro-total">車費小計：<strong>${yen(sum(o))}</strong>／人（≈ ${liveHkd(sum(o), meta.exchangeRate.rate)}）</p><p class="hint">${esc(o.fareNote)}</p>${o.hotel ? `<p class="hint">🏨 ${esc(o.hotel)}</p>` : ''}
+        <div class="info-box"><div class="label">要預先訂</div><ul class="plain-list">${o.book.map(b => `<li>${esc(b)}</li>`).join('')}</ul></div>
+        <p class="hint"><strong>風險</strong>：${esc(o.risk)}</p>
+        <div class="ro-links">${o.links.map(l => extLink(l[1], l[0])).join('')}</div></div></div></details>`;
+  return `<div id="returnOptions"><h3 class="sub-h">${esc(ro.title)}</h3><p class="hint ro-note">${esc(ro.note)}</p>
+    <div class="card ro-cmp"><table><thead><tr>${ro.heads.map(h => `<th scope="col">${esc(h)}</th>`).join('')}</tr></thead><tbody>${ro.rows.map(r => `<tr data-ro-row="${esc(r.id)}">${r.cells.map((c, i) => i ? `<td data-label="${esc(ro.heads[i])}">${esc(c)}</td>` : `<th scope="row">${esc(c)}</th>`).join('')}</tr>`).join('')}</tbody></table></div>
+    ${ro.options.map(opt).join('')}</div>`;
+}
+function initReturnOptions(meta){
+  const ro = meta.routePlan && meta.routePlan.returnOptions;
+  if (!ro) return;
+  const list = ro.options.flatMap(o => o.photos).map(p => ({ full: p.src, caption: p.title, loadingText: '載入圖片…', errorText: '圖片載入失敗，請稍後再試。' }));
+  $$('#returnOptions [data-ro-lb]').forEach(b => b.addEventListener('click', () => LB.open(list, +b.dataset.roLb)));
+}
+
 function routeHTML(meta){
   const rp = meta.routePlan;
   if (!rp) return '';
-  const icon = m => ({ flight: '✈️', train: '🚄', bus: '🚌', taxi: '🚕', food: '🍖', hotel: '🏨' }[m] || '•');
+  const icon = m => ({ flight: '✈️', train: '🚄', bus: '🚌', taxi: '🚕', food: '🍖', hotel: '🏨', shop: '🛍️' }[m] || '•');
   const sum = steps => steps.reduce((a, s) => a + (isNum(s.costJPY) ? s.costJPY : 0), 0);
   const leg = (dir, x, key) => `<article class="card flight-card route-card" data-leg="${key}">
     <div class="f-head"><span class="f-dir">${dir}</span><span class="f-date">${esc(dmy(x.date))}</span></div>
@@ -1147,6 +1205,7 @@ function routeHTML(meta){
     <div class="section-head"><h2>栂池往返交通 <span class="tag-est">計劃</span></h2><p>去程按已選的方案 B；車票為 JR 官方價，班次按 2026-27 冬季時刻表。</p></div>
     <div class="arr-tabs route-tabs" role="group" aria-label="選擇去程或回程"><button type="button" data-leg="out" aria-pressed="true">去程 04/03</button><button type="button" data-leg="ret" aria-pressed="false">回程 09/03</button></div>
     <div class="route-grid" data-show="out">${leg('去程', rp.outbound, 'out')}${leg('回程', rp.return, 'ret')}</div>
+    ${returnOptionsHTML(rp.returnOptions, meta, icon)}
     ${ttBoard([rp.board, rp.boardReturn].filter(Boolean))}
     <h3 class="sub-h">參考圖及時刻表</h3>
     ${(rp.diagrams || []).length ? `<div class="card route-carousel">
