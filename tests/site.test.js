@@ -285,14 +285,16 @@ const yen = n => '¥' + Math.round(n).toLocaleString('en-US');
   const totals = await page.$$eval('#route .route-total strong', x => x.map(e => e.textContent.trim()));
   ok(!rtxt.includes('07:30–08:00') && !rtxt.includes('¥10,280') && !rtxt.includes('¥4,970'), '已移除不存在的 07:30 班次及代訂加價票價');
   const tmin = t => { const [h, mi] = t.replace('≈', '').split(':').map(Number); return h * 60 + mi; };
-  const rtimes = rp.return.steps.map(x => tmin(x.time));
+  let rday = 0;
+  const rtimes = rp.return.steps.map(x => { const [a, b] = x.time.split(' '); if (b) rday = +a.slice(0, 2); return rday * 1440 + tmin(b || a); });
+  eq(rday, 9, '回程跨日：08/03 → 09/03');
   ok(rtimes.every((v, i) => !i || v > rtimes[i - 1]), '回程時間順序正確');
-  ok(tmin('13:20') - tmin('12:43') >= 30, '回程到機場比起飛前 2 小時早 ≥ 30 分鐘');
+  ok(tmin('13:20') - tmin('12:31') >= 45, '回程到機場比起飛前 2 小時早 ≥ 45 分鐘');
   for (const pk of data.meta.costs.transportPackages) {
     const legs = pk.legs.map(id => data.meta.costs.transport.find(t => t.id === id).typical).reduce((x, y) => x + y, 0);
     eq(pk.roundTripJPY || pk.typical, legs, `交通套餐 ${pk.id} = 分段合計`);
   }
-  eq(JSON.stringify(totals), JSON.stringify(['¥16,740', '¥16,740']), '去程、回程各 ¥16,740／人（的士＋巴士＋新幹線＋Skyliner）');
+  eq(JSON.stringify(totals), JSON.stringify(['¥16,800', '¥11,525']), '去程 ¥16,800、回程 ¥11,525／人');
   for (const t of ['Skyliner', '上野燒肉', 'HAKUTAKA 573', '白馬八方巴士總站', '的士 白馬站／白馬八方 → 栂池', '¥2,580', '¥8,240', '預約制']) ok(rtxt.includes(t), `去程含「${t}」`);
   const icons = await page.$$eval('#route .route-card:first-child .route-icon', x => x.map(e => e.textContent));
   ok(icons.includes('🚕') && icons.includes('🍖'), '去程的士及燒肉圖示');
@@ -342,7 +344,7 @@ const yen = n => '¥' + Math.round(n).toLocaleString('en-US');
     const sp = 15 * 60 + 20 - mins(skA);
     eq(pl.spare, `${Math.floor(sp / 60)} 小時 ${sp % 60} 分`, `回程${pl.name}：起飛前餘裕正確`);
   }
-  const mainSteps = rp.return.steps.map(s => s.time);
+  const mainSteps = rp.returnOptions.options.find(o => o.id === 'morning').steps.map(s => s.time);
   for (const t of ['07:40', '08:25', '10:14', '12:05', '12:43']) ok(mainSteps.includes(t) && JSON.stringify(br.plans[0]).includes(t), `回程首選 ${t} 與行程一致`);
   await tr.locator('[data-tt="1"]').click();
   eq(await tr.locator('.tt-tag:not(.tt-off)').count(), 5, '只看回程首選：5 個高亮');
@@ -354,12 +356,13 @@ const yen = n => '¥' + Math.round(n).toLocaleString('en-US');
   // 回程其他方案（08/03 晚先回東京）
   {
     const ro = rp.returnOptions, root = page.locator('#returnOptions'), rows = id => ro.rows.find(r => r.id === id).cells;
-    eq(await root.locator('tbody tr').count(), 3, '回程比較表：現時方案 + 2 個選擇');
+    eq(await root.locator('tbody tr').count(), 3, '回程比較表 3 個方案');
     eq(await root.locator('.ro-opt').count(), ro.options.length, '回程其他方案數目');
     ok(await root.locator('[data-ro="shinjuku"]').evaluate(e => e.open) && !(await root.locator('[data-ro="nightbus"]').evaluate(e => e.open)), '新宿方案展開、夜巴方案收起');
     for (const o of ro.options) {
-      const box = root.locator(`[data-ro="${o.id}"]`), s = o.steps.reduce((a, x) => a + (x.costJPY || 0), 0);
-      eq(await box.locator('.route-step').count(), o.steps.length, `${o.id} 步驟數`);
+      const steps = o.usesReturn ? rp.return.steps : o.steps;
+      const box = root.locator(`[data-ro="${o.id}"]`), s = steps.reduce((a, x) => a + (x.costJPY || 0), 0);
+      eq(await box.locator('.route-step').count(), o.usesReturn ? 0 : o.steps.length, `${o.id} 步驟數`);
       eq((await box.locator('.ro-total strong').textContent()).trim(), yen(s), `${o.id} 車費小計`);
       ok(Math.abs(+rows(o.id)[5].match(/¥([\d,]+)/)[1].replace(',', '') - s) < 10, `${o.id} 比較表車費與步驟一致`);
       for (const p of o.photos) {
@@ -368,9 +371,12 @@ const yen = n => '¥' + Math.round(n).toLocaleString('en-US');
         ok(p.credit && p.sourceUrl && (p.src.includes('/tt-') || (p.license && p.licenseUrl)), `相片有出處及授權：${p.title}`);
       }
     }
-    eq(rows('now')[5], yen(rp.return.steps.reduce((a, x) => a + (x.costJPY || 0), 0)), '現時方案車費與回程卡一致');
+    eq(ro.options.filter(o => o.usesReturn).map(o => o.id + o.tag).join(), 'shinjuku已選', '只有新宿方案為已選');
+    ok(ro.rows.every(x => ro.options.some(o => o.id === x.id)), '比較表每行都有對應方案');
+    const retCard = await page.locator('#route .route-card').nth(1).textContent();
+    for (const k of ['17:07', '18:00', '23:13', '11:08', '12:31', 'HX609']) ok(retCard.includes(k), `回程卡包含 ${k}`);
     const txt = await root.textContent();
-    for (const k of ['18:00', '23:13', '17:07', '11:08', '¥7,200', '08/02 04:00']) ok(txt.includes(k), `新宿方案包含 ${k}`);
+    for (const k of ['18:00', '23:13', '17:07', '12:31', '¥46,000', '08/02 04:00', '已選']) ok(txt.includes(k), `新宿方案包含 ${k}`);
     await root.locator('[data-ro-lb]').first().click();
     await page.waitForSelector('#lightbox.open');
     ok((await page.textContent('#lbCaption')).startsWith(ro.options[0].photos[0].title), '撳相片放大');
@@ -557,16 +563,31 @@ const yen = n => '¥' + Math.round(n).toLocaleString('en-US');
   // ---------- 4. Budget ----------
   console.log('\n[4] 預算試算');
   const total = async () => (await page.textContent('#totalJpy')).trim();
-  eq(await page.inputValue('#bRoute'), 'narita-rail', '預設路線 = 成田鐵路（已核實）');
+  eq(await page.inputValue('#bRoute'), 'narita-shinjuku', '預設路線 = 去程鐵路＋回程新宿巴士');
+  const FL = 2 * 2485 / 0.0498;
+  eq(await total(), yen(60000 + 107800 + 46000 + 56650 + 94000 + FL), '預設總額（新宿方案，含新宿酒店及機票）');
+  eq(await total(), '¥464,249', '預設總額 ¥464,249');
+  {
+    const rr = await page.textContent('#resultRows'), num = async () => +(await total()).replace(/[^\d]/g, '');
+    ok(rr.includes('往返 ¥25,575 × 2 人 = ¥51,150') && rr.includes('× 1 程 × 1 車 = ¥5,500'), '交通：每人 ¥25,575＋的士 1 程');
+    ok(rr.includes('新宿酒店（08/03）') && rr.includes('¥46,000'), '預算列出新宿酒店');
+    eq(await page.locator('#legList li').count(), 6, '新宿方案分段 6 段');
+    const t0 = await num();
+    await page.fill('#bStay', '30000'); eq(t0 - await num(), 16000, '修改新宿酒店房價後總額同步');
+    await page.fill('#bStay', '46000'); eq(await num(), t0, '還原新宿酒店房價');
+    eq(25575, 2310 + 8240 + 3500 + rp.return.steps.reduce((a, x) => a + (x.costJPY || 0), 0), '預算交通費與行程卡一致');
+  }
+  await page.selectOption('#bRoute', 'narita-rail');
+  ok(!(await page.locator('#bStay').isVisible()) && !(await page.textContent('#resultRows')).includes('新宿酒店'), '改選其他路線時不計新宿酒店');
   eq(await page.inputValue('#bRate'), '0.0498', '預設匯率 0.0498');
   eq(await page.inputValue('#bRoomPrice'), '21560', '預設房價 = 已預訂酒店 ¥107,800 ÷ 5 晚');
   ok((await page.textContent('#roomHint')).includes('hareruya tsugaike') && (await page.textContent('#roomHint')).includes('¥107,800'), '住宿提示顯示已預訂酒店');
   eq(await page.inputValue('#bShuttle'), '0', '住栂池酒店：接駁巴士預設 0 程');
   // default 2 人 4 日 5 晚: 52,000 + 107,800 + 66,960 + 94,000 + 機票 2×2485/0.0498
   eq(await page.inputValue('#bDays'), '4', '預設滑雪 4 日（按航班）');
-  eq(await total(), yen(60000 + 107800 + 66960 + 94000 + 2 * 2485 / 0.0498), '預設總額（含機票）');
-  eq(await total(), '¥428,559', '預設總額 ¥428,559');
-  eq((await page.textContent('#totalHkd')).trim(), 'HK$21,342', '預設總額 HKD（0.0498）');
+  eq(await total(), yen(60000 + 107800 + 66960 + 94000 + 2 * 2485 / 0.0498), '鐵路來回總額（含機票）');
+  eq(await total(), '¥428,559', '鐵路來回總額 ¥428,559');
+  eq((await page.textContent('#totalHkd')).trim(), 'HK$21,342', '鐵路來回總額 HKD（0.0498）');
   ok((await page.textContent('#passAdvice')).includes('¥28,800'), '全山通票比較：目前便宜 ¥28,800');
   ok((await page.textContent('#dayList')).includes('¥7,500 已購'), '每日選單標示栂池已購價');
   const resText = await page.textContent('#resultRows');
@@ -1064,8 +1085,8 @@ const yen = n => '¥' + Math.round(n).toLocaleString('en-US');
   // 已付固定 0.0498、未付即時 0.0531
   const paidH = 60000 * 0.0498 + 4970;
   const H = v => 'HK$' + Math.round(v).toLocaleString('en-US');
-  eq((await page.textContent('#totalHkd')).trim(), H(paidH + (107800 + 66960 + 94000) * 0.0531), '總額港幣：已付固定、未付即時');
-  eq((await page.textContent('#totalJpy')).trim(), '¥428,559', '日圓總額不受即時匯率影響');
+  eq((await page.textContent('#totalHkd')).trim(), H(paidH + (107800 + 46000 + 56650 + 94000) * 0.0531), '總額港幣：已付固定、未付即時');
+  eq((await page.textContent('#totalJpy')).trim(), '¥464,249', '日圓總額不受即時匯率影響');
   eq((await page.locator('.stat-card').nth(2).locator('strong').textContent()).trim(), '≈ ' + H(paidH + 107800 * 0.0531), '首屏合共同步');
   ok((await page.textContent('#booked')).includes(H(107800 * 0.0531)) && (await page.textContent('#resultRows')).includes(H(107800 * 0.0531)), '酒店港幣兩處一致');
   ok((await page.textContent('#booked')).includes('HK$2,988') && (await page.textContent('#resultRows')).includes('HK$2,988'), '雪票港幣固定，兩處一致');

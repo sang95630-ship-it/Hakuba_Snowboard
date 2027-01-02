@@ -618,6 +618,7 @@ footer p+p{margin-top:.3rem}
 .arr-side>.card{margin:0}
 .arr-main .arrival-common{margin:0;border-bottom:1px dashed var(--color-divider)}
 .arrival-restaurant .link-row{margin-top:.7rem}
+.field[hidden]{display:none}
 .ro-note{margin-bottom:var(--space-3)}
 .ro-cmp{padding:var(--space-3) var(--space-4);margin-bottom:var(--space-3)}
 .ro-cmp table{width:100%;min-width:0;border-collapse:collapse;font-size:var(--text-sm);font-variant-numeric:tabular-nums}
@@ -635,6 +636,7 @@ footer p+p{margin-top:.3rem}
 .ro-photo small{color:var(--color-text-muted)}
 .ro-photo a{text-decoration:underline}
 .ro-body{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:var(--space-5);align-items:start}
+.ro-body.ro-one{grid-template-columns:minmax(0,1fr);gap:var(--space-3)}
 .ro-side{display:grid;gap:.6rem}
 .ro-total{font-size:var(--text-sm)}
 .ro-links{display:flex;flex-wrap:wrap;gap:.4rem}
@@ -963,7 +965,8 @@ function heroHTML(R, meta){
         <ul class="note-list">
           <li><strong>04/03</strong> 08:10 香港 T2 出發 → 13:20 成田 → 上野吃燒肉 → 約 22:05 入住 ${esc(h.name || '酒店')}</li>
           <li><strong>05/03–08/03</strong> 栂池滑雪 4 天：已購早割 1 日券＋餐券，酒店步行到雪場</li>
-          <li><strong>09/03</strong> 07:40 由酒店坐的士 → 08:25 白馬站巴士 → 12:43 到成田 → 15:20 起飛 → 19:55 抵港</li>
+          <li><strong>08/03 晚</strong> 約 16:00 收板 → 17:07 接駁巴士 → 18:00 白馬八方 → 23:13 新宿，住一晚</li>
+          <li><strong>09/03</strong> 新宿早餐、逛街 → 11:08 N'EX → 12:31 到成田 → 15:20 起飛 → 19:55 抵港</li>
         </ul>
       </div>
     </div>
@@ -1161,13 +1164,14 @@ function flightsHTML(meta){
 function returnOptionsHTML(ro, meta, icon){
   if (!ro) return '';
   let n = 0;
-  const sum = o => o.steps.reduce((a, s) => a + (isNum(s.costJPY) ? s.costJPY : 0), 0);
+  const stepsOf = o => o.usesReturn ? meta.routePlan.return.steps : o.steps;   // 已選方案的步驟只列在上方回程卡
+  const sum = o => stepsOf(o).reduce((a, s) => a + (isNum(s.costJPY) ? s.costJPY : 0), 0);
   const photo = p => `<div class="ro-photo"><button type="button" data-ro-lb="${n++}" aria-label="放大：${esc(p.title)}"><img src="${esc(p.src)}" width="${p.width}" height="${p.height}" alt="${esc(p.title)}" loading="lazy" decoding="async"></button>
       <p><strong>${esc(p.title)}</strong>${p.note ? `<span>${esc(p.note)}</span>` : ''}<small>${p.license ? '相片' : '來源'}：<a href="${esc(safeUrl(p.sourceUrl))}" target="_blank" rel="noopener noreferrer">${esc(p.credit)}</a>${p.license ? ` · <a href="${esc(safeUrl(p.licenseUrl))}" target="_blank" rel="noopener noreferrer">${esc(p.license)}</a>` : ''}</small></p></div>`;
   const opt = o => `<details class="card fold ro-opt" data-ro="${esc(o.id)}"${o.open ? ' open' : ''}><summary><span>${esc(o.name)}</span><small>${esc(o.tag)} · 車費 ${yen(sum(o))}／人${o.hotel ? '＋酒店' : ''}</small></summary>
       <p>${esc(o.summary)}</p>
-      <div class="ro-photos">${o.photos.map(photo).join('')}</div>
-      <div class="ro-body"><ol class="route-steps">${o.steps.map(st => `<li class="route-step"><span class="route-time">${esc(st.time)}</span><span class="route-icon" aria-hidden="true">${icon(st.mode)}</span><span class="route-body"><strong>${esc(st.title)}</strong><small>${esc(st.detail)}${isNum(st.costJPY) ? ` · ${yen(st.costJPY)}／人 ${st.costStatus === 'verified' ? tagOk : tagEst}` : ''}</small></span></li>`).join('')}</ol>
+      ${o.photos.length ? `<div class="ro-photos">${o.photos.map(photo).join('')}</div>` : ''}
+      <div class="ro-body${o.usesReturn ? ' ro-one' : ''}">${o.usesReturn ? '<p class="hint">逐步時間見上方「回程」卡。</p>' : `<ol class="route-steps">${o.steps.map(st => `<li class="route-step"><span class="route-time">${esc(st.time)}</span><span class="route-icon" aria-hidden="true">${icon(st.mode)}</span><span class="route-body"><strong>${esc(st.title)}</strong><small>${esc(st.detail)}${isNum(st.costJPY) ? ` · ${yen(st.costJPY)}／人 ${st.costStatus === 'verified' ? tagOk : tagEst}` : ''}</small></span></li>`).join('')}</ol>`}
       <div class="ro-side"><p class="ro-total">車費小計：<strong>${yen(sum(o))}</strong>／人（≈ ${liveHkd(sum(o), meta.exchangeRate.rate)}）</p><p class="hint">${esc(o.fareNote)}</p>${o.hotel ? `<p class="hint">🏨 ${esc(o.hotel)}</p>` : ''}
         <div class="info-box"><div class="label">要預先訂</div><ul class="plain-list">${o.book.map(b => `<li>${esc(b)}</li>`).join('')}</ul></div>
         <p class="hint"><strong>風險</strong>：${esc(o.risk)}</p>
@@ -1202,8 +1206,8 @@ function routeHTML(meta){
   return `
 <section class="section" id="route">
   <div class="container">
-    <div class="section-head"><h2>栂池往返交通 <span class="tag-est">計劃</span></h2><p>去程按已選的方案 B；車票為 JR 官方價，班次按 2026-27 冬季時刻表。</p></div>
-    <div class="arr-tabs route-tabs" role="group" aria-label="選擇去程或回程"><button type="button" data-leg="out" aria-pressed="true">去程 04/03</button><button type="button" data-leg="ret" aria-pressed="false">回程 09/03</button></div>
+    <div class="section-head"><h2>栂池往返交通 <span class="tag-est">計劃</span></h2><p>去程按已選的方案 B，回程 08/03 晚先到新宿；車票為 JR 官方價，班次按 2026-27 冬季時刻表。</p></div>
+    <div class="arr-tabs route-tabs" role="group" aria-label="選擇去程或回程"><button type="button" data-leg="out" aria-pressed="true">去程 04/03</button><button type="button" data-leg="ret" aria-pressed="false">回程 08/03 晚</button></div>
     <div class="route-grid" data-show="out">${leg('去程', rp.outbound, 'out')}${leg('回程', rp.return, 'ret')}</div>
     ${returnOptionsHTML(rp.returnOptions, meta, icon)}
     ${ttBoard([rp.board, rp.boardReturn].filter(Boolean))}
@@ -1538,11 +1542,12 @@ function initFlip(){
 /* ----- BUDGET ----- */
 function budgetHTML(R, meta){
   const c = meta.costs, rt = c.rental, vp = meta.valleyPass;
+  const stay = (c.transportPackages.find(p => p.extraStay) || {}).extraStay;
   const rate = meta.exchangeRate.rate;
   return `
 <section class="section" id="budget">
   <div class="container">
-    <div class="section-head"><h2>滑雪預算試算</h2><p>所有價格以日圓計算，同步換算港幣。預設為 2 人、滑雪 4 天、住 5 晚，由成田乘鐵路、巴士及的士往返栂池。已付項目用固定匯率，未付項目用即時匯率；未計餐飲及同行者的 UO848 機票。</p></div>
+    <div class="section-head"><h2>滑雪預算試算</h2><p>所有價格以日圓計算，同步換算港幣。預設為 2 人、滑雪 4 天、栂池 5 晚＋新宿 1 晚，由成田乘鐵路、巴士及的士往返栂池。已付項目用固定匯率，未付項目用即時匯率；未計餐飲及同行者的 UO848 機票。</p></div>
     <div class="budget-grid">
       <details class="budget-settings" id="budgetSettings" open><summary class="btn btn-ghost">調整人數、交通、租借等設定</summary>
       <form class="card budget-form" id="budgetForm" novalidate>
@@ -1577,6 +1582,7 @@ function budgetHTML(R, meta){
           <div class="field-row">
             <div class="field"><label for="bRoute">往返路線（機場 ⇄ 雪場）</label><select id="bRoute">${c.transportPackages.map(p => `<option value="${esc(p.id)}"${p.id === c.defaultTransportPackage ? ' selected' : ''}>${esc(p.name)}（${isNum(p.roundTripJPY) ? yen(p.roundTripJPY) + '／來回' : yen(p.typical) + '／程'}${p.status === 'verified' ? '・已核實' : '・估算'}）</option>`).join('')}</select></div>
             <div class="field"><label for="bShuttle">谷內接駁巴士（每日程數）</label><input id="bShuttle" type="number" min="0" max="10" step="1" value="${meta.routePlan ? 0 : 2}" inputmode="numeric"></div>
+            ${stay ? `<div class="field" id="bStayField"><label for="bStay">${esc(stay.label)} ${esc(stay.date)}（¥／房）</label><input id="bStay" type="number" min="0" step="500" value="${stay.perRoomJPY}" inputmode="numeric"></div>` : ''}
             ${c.localTransport.taxi ? `<div class="field"><label for="bTaxi">白馬 ⇄ 栂池的士（¥／車／程）</label><input id="bTaxi" type="number" min="0" step="100" value="${c.localTransport.taxi.perCarOneWay}" inputmode="numeric"></div>` : ''}
           </div>
           <ul class="leg-list" id="legList"></ul>
@@ -1694,6 +1700,10 @@ function initBudget(R, meta){
     const taxiCars = tx ? Math.ceil(people / tx.seatsPerCar) : 0;
     const taxi = taxiFare * taxiTrips * taxiCars;
     const transport = transportMain + shuttle + taxi;
+    const st = pkg.extraStay;                     // 回程途中另住的酒店（只限有此安排的路線）
+    const stayPrice = st ? Math.max(0, parseFloat(el('bStay').value) || 0) : 0;
+    const stay = st ? stayPrice * rooms * st.nights : 0;
+    if (el('bStayField')) el('bStayField').hidden = !st;
     const perDayRent = (el('rBoard').checked ? rt.snowboardSet.perDayTypical : 0)
                      + (el('rWear').checked ? rt.wearSet.perDayTypical : 0)
                      + (el('rHelmet').checked ? rt.helmet.perDayTypical : 0);
@@ -1702,16 +1712,17 @@ function initBudget(R, meta){
     const flightHkd = meta.flights && el('bFlight').checked ? meta.flights.priceHKD * people : 0;
     const flight = flightHkd / FIXED;             // 已付港幣，日圓按固定匯率換算
     const paidTicket = choices.reduce((s, id) => s + (id !== 'valley' && byId[id].ticket.priceType === 'purchased' ? byId[id].ticket.adult1Day : 0), 0) * people;
-    const total = ticket + lodging + transport + rental + flight;
+    const total = ticket + lodging + stay + transport + rental + flight;
 
     const ticketHkd = paidTicket * FIXED + (ticket - paidTicket) * rate;
-    const totalHkd = ticketHkd + (lodging + transport + rental) * rate + flightHkd;
+    const totalHkd = ticketHkd + (lodging + stay + transport + rental) * rate + flightHkd;
     const HK = v => 'HK$' + fmtInt(v);
     const row = (label, v, sub, hk = v * rate) => `<div class="res-row"><span>${label}</span><strong>${yen(v)}</strong><span class="hkd">${HK(hk)}</span>${sub ? `<small>${sub}</small>` : ''}</div>`;
     el('resultRows').innerHTML =
       row('雪票', ticket, `${people} 人 × ${days} 日，每人 ${yen(ticketPerPerson)}${paidTicket ? '（已付，固定匯率 ' + FIXED + '）' : ''}`, ticketHkd) +
       row('住宿', lodging, `${rooms} 房 × ${nights} 晚 × ${yen(roomPrice)}`) +
-      row('交通', transport, (isNum(pkg.roundTripJPY) ? `往返 ${yen(pkg.roundTripJPY)} × ${people} 人 = ${yen(transportMain)}` : `往返 ${yen(pkg.typical)} × 2 程 × ${people} 人 = ${yen(transportMain)}`) + (taxi ? `；的士 ${yen(taxiFare)} × ${taxiTrips} 程 × ${taxiCars} 車 = ${yen(taxi)}（估算）` : '') + (shuttle ? `；接駁巴士 ${yen(shuttle)}` : '；接駁巴士 ¥0')) +
+      (st ? row(`${esc(st.label)}（${esc(st.date)}）`, stay, `${rooms} 房 × ${st.nights} 晚 × ${yen(stayPrice)}（估算；${esc(st.note)}）`) : '') +
+      row('交通', transport, (isNum(pkg.roundTripJPY) ? `往返 ${yen(pkg.roundTripJPY)} × ${people} 人 = ${yen(transportMain)}` : `往返 ${yen(pkg.typical)} × 2 程 × ${people} 人 = ${yen(transportMain)}`) + (taxi ? `；的士 ${yen(taxiFare)} × ${taxiTrips} 程 × ${taxiCars} 車 = ${yen(taxi)}（估算）` : '') + (shuttle ? `；接駁巴士 ${yen(shuttle)}` : '；滑雪日接駁巴士 ¥0')) +
       (flightHkd ? `<div class="res-row"><span>機票</span><strong>≈ ${yen(flight)}</strong><span class="hkd">HK$${fmtInt(flightHkd)}</span><small>HK$${fmtInt(meta.flights.priceHKD)} × ${people} 人（已付，固定匯率 ${FIXED}）</small></div>` : '') +
       row('雪具租借', rental, rentPeople && perDayRent ? `${rentPeople} 人 × ${days} 日 × ${yen(perDayRent)}` + (cover ? ` + 保障 ${yen(cover)}／人` : '') : '不租借') +
       `<div class="res-row res-total"><span>總額</span><strong id="totalJpy">${yen(total)}</strong><span class="hkd" id="totalHkd">${HK(totalHkd)}</span>
